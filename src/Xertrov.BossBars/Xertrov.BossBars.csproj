@@ -1,0 +1,24 @@
+<Project Sdk="Fahrenheit.Sdk/1.0.0-alpha12">
+    <!--
+        xertrov.bossbars: a boss HP bar and enemy health plates for FINAL FANTASY X HD Remaster (Steam build 25501027).
+        Display only: it reads game memory and draws with ImGui; it never changes the game.
+        The mod ID is permanent. Shared/ is also compiled into ff33.control (ff33 keeps the bars; one source);
+        files named *.Pure.cs use no Fahrenheit, game or Win32 type, so the tests compile them on Linux.
+    -->
+    <PropertyGroup>
+        <BbIsMod>true</BbIsMod>
+        <AssemblyName>xertrov.bossbars</AssemblyName>
+        <AssemblyTitle>bossbars</AssemblyTitle>
+        <Product>bossbars</Product>
+        <Description>A boss HP bar with titles, phases, Overdrive and kill floats, and health plates for ordinary enemies.</Description>
+        <!-- no semicolons in Description: the SDK writes the manifest with WriteLinesToFile, which splits lines on them -->
+        <Version>0.1.0</Version>
+        <Authors>XertroV</Authors>
+        <FhManifestFlags>NONE</FhManifestFlags>
+        <RootNamespace>Xertrov.BossBars</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <Nullable>enable</Nullable>
+        <!-- CA1416: Windows-only calls, by design (the game is Windows-only). -->
+        <NoWarn>$(NoWarn);CA1416</NoWarn>
+    </PropertyGroup>
+</Project>

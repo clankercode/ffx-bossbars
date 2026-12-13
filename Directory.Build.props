@@ -1,0 +1,13 @@
+<Project>
+    <!--
+        Keeps build output out of the source tree: every project builds into artifacts/build/<project>/ and
+        artifacts/obj/<project>/, and a mod publishes (the Fahrenheit SDK publishes after every build) into
+        artifacts/deploy/{rel|dbg}/mods/<mod id>/, the folder a player drops into Fahrenheit's mods/.
+        PublishDir needs AssemblyName, so it is set in Directory.Build.targets.
+    -->
+    <PropertyGroup>
+        <BbArtifacts>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', 'artifacts'))</BbArtifacts>
+        <BaseOutputPath>$([MSBuild]::NormalizeDirectory('$(BbArtifacts)', 'build', '$(MSBuildProjectName)'))</BaseOutputPath>
+        <BaseIntermediateOutputPath>$([MSBuild]::NormalizeDirectory('$(BbArtifacts)', 'obj', '$(MSBuildProjectName)'))</BaseIntermediateOutputPath>
+    </PropertyGroup>
+</Project>

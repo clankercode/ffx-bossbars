@@ -1,0 +1,8 @@
+<Project>
+    <!-- A mod's publish folder: artifacts/deploy/rel/mods/<mod id>/ (Release) or .../dbg/... (Debug). -->
+    <PropertyGroup Condition=" '$(BbIsMod)' == 'true' ">
+        <BbDeployConfig Condition=" '$(Configuration)' == 'Release' ">rel</BbDeployConfig>
+        <BbDeployConfig Condition=" '$(Configuration)' != 'Release' ">dbg</BbDeployConfig>
+        <PublishDir>$([MSBuild]::NormalizeDirectory('$(BbArtifacts)', 'deploy', '$(BbDeployConfig)', 'mods', '$(AssemblyName)'))</PublishDir>
+    </PropertyGroup>
+</Project>
