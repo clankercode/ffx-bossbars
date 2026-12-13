@@ -30,7 +30,7 @@ bar and the health plates over ordinary enemies, split out of ff33 (`/data/proje
 - No reflection into Fahrenheit's internals in this mod (the ffx-mod skill's rule). ff33's host may keep its own.
 - No achievement block is needed (the mod plays nothing), and none is added.
 - Ship code only: no game files, extracted data or game text. Fonts are OFL (see `THIRD-PARTY-NOTICES.md`).
-- `LICENSE` is MIT, TODO-confirm with Max before anything is published.
+- `LICENSE` is `Unlicense OR CC0-1.0` (Max's choice, 2026-12-13), with both full texts. Anything shipped under another licence goes in `THIRD-PARTY-NOTICES.md`.
 - Git is local only for now: no remote, never push. Commits by Max Kaye <m@xk.io>, no AI attribution.
 - Live tests run on scratch `tmc` instances only (never instance 21); see ff33's `AGENTS.md`.
 

@@ -12,3 +12,4 @@ First release. Needs Fahrenheit 1.0.0-alpha12 and FINAL FANTASY X HD Remaster (S
 - The game's own enemy Overdrive gauge is hidden where the boss bar draws one.
 - Settings on Fahrenheit's F7 page (ids `hpbars.*`, the same ids ff33 uses).
 - Stands down when `ff33.control` is loaded (that mod draws the same bars itself): no second bar, no second hook.
+- Licence: `Unlicense OR CC0-1.0` (dual, your choice); bundled fonts under SIL OFL 1.1.

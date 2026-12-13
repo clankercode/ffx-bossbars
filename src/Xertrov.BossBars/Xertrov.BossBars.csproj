@@ -14,6 +14,7 @@
         <!-- no semicolons in Description: the SDK writes the manifest with WriteLinesToFile, which splits lines on them -->
         <Version>0.1.0</Version>
         <Authors>XertroV</Authors>
+        <PackageLicenseExpression>Unlicense OR CC0-1.0</PackageLicenseExpression>
         <FhManifestFlags>NONE</FhManifestFlags>
         <RootNamespace>Xertrov.BossBars</RootNamespace>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

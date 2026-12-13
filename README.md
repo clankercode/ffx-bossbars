@@ -54,6 +54,8 @@ dotnet test tests/Xertrov.BossBars.Tests -c Release
 scripts/package.sh 0.1.0                                      # -> artifacts/package/xertrov.bossbars-0.1.0.zip
 ```
 
-## Licence
+## License
 
-MIT (see `LICENSE`; TODO-confirm: the licence choice is not confirmed yet, so do not publish before it is). Fonts: SIL Open Font License 1.1 (see `THIRD-PARTY-NOTICES.md`).
+xertrov.bossbars is dual-licensed under the Unlicense or CC0-1.0, at your option (SPDX: `Unlicense OR CC0-1.0`). The full text of both is in `LICENSE`.
+
+The bundled fonts are not covered by that: they are under the SIL Open Font License 1.1 (see `THIRD-PARTY-NOTICES.md`).
