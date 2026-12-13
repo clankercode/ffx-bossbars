@@ -1,11 +1,18 @@
 # Boss Bars (`xertrov.bossbars`)
 
+**[Project page & screenshots](https://clankercode.github.io/ffx-bossbars/)** · **[Latest release](https://github.com/clankercode/ffx-bossbars/releases/latest)**
+
 Boss Bars is a mod for **FINAL FANTASY X HD Remaster** (Steam) that gives every boss fight a proper boss HP bar and
 puts small health plates over ordinary enemies. It runs on the [Fahrenheit](https://github.com/fahrenheit-crew/fahrenheit)
 mod framework and only draws: it never changes the game, your saves or the game's files.
 
-<!-- TODO screenshot: the boss bar in a boss fight at 1080p (docs/images/boss-bar.jpg), then one of the enemy plates -->
-*Screenshot to come.*
+![Yojimbo boss HP bar live in-game: THE BLADE FOR HIRE — YOJIMBO with 32,899 / 33,000 HP and the Overdrive blade beneath](site/img/hero.webp)
+
+*The standalone mod in-game on Yojimbo: title plate, tapered HP bar with numbers, and the Overdrive gauge underneath.*
+
+![Fiend HP plates above ordinary enemies on the Mi'ihen Highroad: Raldo, White Element and Floating Eye](site/img/fiends-mihen.webp)
+
+*Default Ink-blade health plates over ordinary enemies on the Mi'ihen Highroad.*
 
 ## What it shows
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-14
 
 First release. Needs Fahrenheit 1.0.0-alpha12 and FINAL FANTASY X HD Remaster (Steam build 25501027).
 
@@ -15,4 +15,5 @@ First release. Needs Fahrenheit 1.0.0-alpha12 and FINAL FANTASY X HD Remaster (S
 - No game-over edge (Fahrenheit alpha12 has none): after a wipe the bar ends when the battle closes, or at the load or
   title that follows.
 - With ff33.control loaded, the Boss bars settings page says in its title that it does nothing there.
+- Promo website published under `site/` via GitHub Pages.
 - Licence: `Unlicense OR CC0-1.0` (dual, your choice); bundled fonts under SIL OFL 1.1.
