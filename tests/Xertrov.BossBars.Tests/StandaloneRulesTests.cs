@@ -143,6 +143,18 @@ public class StandaloneRulesTests {
     }
 
     [Fact]
+    public void the_settings_page_says_it_does_nothing_beside_ff33() {
+        // review r1 L2: alpha12 builds the page in the constructor, before the load order is known, so the page itself
+        // says plainly that it is unused while ff33.control is loaded
+        string lang = File.ReadAllText(Path.Combine(Repo.Src, "lang", "Xertrov.BossBars.BossBarsModule", "en-US.json"));
+        var page = System.Text.Json.JsonDocument.Parse(lang).RootElement;
+        Assert.Contains("ff33.control", page.GetProperty("name").GetString());
+        Assert.Contains("do nothing", page.GetProperty("name").GetString());
+        Assert.Contains("ff33.control", page.GetProperty("desc").GetString());
+        Assert.Contains("do nothing", File.ReadAllText(Path.Combine(Repo.Root, "README.md")));
+    }
+
+    [Fact]
     public void every_setting_has_a_name_and_a_description() {
         string lang = File.ReadAllText(Path.Combine(Repo.Src, "lang", "Xertrov.BossBars.BossBarsModule", "en-US.json"));
         string settings = File.ReadAllText(Path.Combine(Repo.Shared, "Game", "BarSettings.cs"));

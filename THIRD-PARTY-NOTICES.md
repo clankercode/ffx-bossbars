@@ -14,5 +14,6 @@ The OFL allows the fonts to be bundled and redistributed with software, as long 
 and the licence stays with them.
 
 The mod is built on [Fahrenheit](https://github.com/fahrenheit-crew/fahrenheit) (LGPL-3.0), which the player
-installs separately; no part of Fahrenheit ships with this mod. It ships no game files, extracted data or game text:
-every name it shows is read from the running game.
+installs separately; no part of Fahrenheit ships with this mod. It ships no game files and no extracted data. Enemy
+names are read from the running game. A few multi-boss group titles and the boss epithets are the mod's own short
+text.

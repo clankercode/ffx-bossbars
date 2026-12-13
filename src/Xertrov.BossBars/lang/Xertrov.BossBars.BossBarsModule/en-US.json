@@ -1,6 +1,6 @@
 {
-    "name": "Boss bars",
-    "desc": "A boss HP bar with titles, phases, Overdrive and kill floats, and health plates over ordinary enemies. Display only.",
+    "name": "Boss bars (these settings do nothing while ff33.control is loaded)",
+    "desc": "A boss HP bar with titles, phases, Overdrive and kill floats, and health plates over ordinary enemies. Display only. When ff33.control is loaded, ff33.control draws the boss bars itself and this mod stays off, so the settings on this page do nothing: change them on ff33.control's own OSD settings page instead.",
     "hpbars.enabled.name": "Boss HP bar",
     "hpbars.enabled.desc": "Show the boss HP bar at the top of the screen in boss fights.",
     "hpbars.hp_numbers.name": "Boss HP numbers",

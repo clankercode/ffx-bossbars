@@ -15,7 +15,9 @@
 // bars show what the game shows to the player plus HP numbers; there is no readout.
 //
 // Not in the standalone (ff33.control has them): the boss music cues, the screenshot fade, and Delta Attack's joint
-// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker).
+// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker). There is no
+// game-over edge either (Fahrenheit alpha12 has no game-over event): after a wipe the bar ends when g_BtlStatus
+// returns to 0, or at the load / return to title that follows.
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -42,6 +44,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private volatile bool _save_menu;
     private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
     private int _last_state = -1;        // g_BtlStatus at the last edge pass
+    private readonly HashSet<string> _decode_failures_logged = [];
 
     // MsSubHP 0x38E230: Fahrenheit's own declaration (FhCall.MsSubHP, cdecl; args 3/6/7 = amount, flags, style)
     private Fahrenheit.FFX.FhCall.d_MsSubHP? _sub_hp_hook, _sub_hp_next;
@@ -65,6 +68,10 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         _renderer = new BarRenderer(this, _bars, _logger, Path.Join(mod_context.Paths.ResourcesDir.FullName, "fonts"));
         _feed = new BarFeed(this, _logger);
 
+        BarGame.on_decode_failure = (where, e, _) => {
+            if (_decode_failures_logged.Add(e.GetType().FullName ?? "?")) { _logger.Error($"{where}: name decode failed, partial name kept: {e.Message}"); }
+        };
+
         _sub_hp_hook = h_sub_hp;
         bool sub_hp = Fahrenheit.FFX.FhCall.MsSubHP.hook(this, _sub_hp_hook);
         _logger.Info($"hook MsSubHP (shown damage numbers): {(sub_hp ? "ok" : "FAILED (no kill floats, no co-boss threat)")}");
@@ -79,8 +86,6 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         _logger.Info("xertrov.bossbars up" + (_settings_error != null ? $"; no settings page: {_settings_error}" : ""));
         return true;
     }
-
-    private static FhCallHandle<T> at<T>(nint off) where T : Delegate => new(new FhCallLocation("FFX.exe", off));
 
     // ---- game thread ----
     private void on_drop() {
@@ -100,13 +105,14 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0: the end)
     ///     and a load or the title since the last pass (a drop, first).</summary>
     void IBarFeedHost.drain_edges(BarFeed feed) {
-        if (Interlocked.Exchange(ref _drop_pending, 0) != 0) { feed.drop(); }
+        bool drop = Interlocked.Exchange(ref _drop_pending, 0) != 0;
         int bs = battle_state();
-        int last = _last_state;
+        BattleEdge e = BattleEdges.step(_last_state, bs, drop);
         _last_state = bs;
-        if (last < 0) { return; }   // the first pass: tick_pre opens a battle already running
-        if (last == 0 && bs != 0) { feed.battle_start(battle_scene_now() ?? 0); }
-        else if (last != 0 && bs == 0) { feed.battle_end(); }
+        // order matters: a drop clears the old battle before a new one can start on the same pass
+        if (e.drop) { feed.drop(); }
+        if (e.start) { feed.battle_start(battle_scene_now() ?? 0); }
+        if (e.end) { feed.battle_end(); }
     }
 
     /// <summary>Nothing queued: h_sub_hp hands each party hit over as it happens (same thread).</summary>

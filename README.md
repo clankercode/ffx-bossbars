@@ -27,7 +27,8 @@ mod framework and only draws: it never changes the game, your saves or the game'
 4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss bars**.
 
 If you also run `ff33.control` (the ff33 project's control mod), it already draws these bars; Boss Bars notices and
-stays off, so you never see two.
+stays off, so you never see two. While `ff33.control` is loaded, the settings on the **Boss bars** page do nothing
+(the page says so in its title): change the bars on ff33.control's own OSD settings page instead.
 
 ## Settings
 

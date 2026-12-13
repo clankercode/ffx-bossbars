@@ -91,8 +91,14 @@ public static unsafe class BarGame {
         return (true, FhUtil.get_at<uint>(OFF_BTL_TARGET_MASK));
     }
 
+    /// <summary>Told about a decoder throw in <see cref="decode_name"/> (where, exception, the raw bytes); the host logs
+    ///     it (ff33.control: its TextDecodeFailures log, as before the move; the standalone: once per exception type).
+    ///     Set once at init.</summary>
+    public static Action<string, Exception, byte[]>? on_decode_failure;
+
     /// <summary>Decodes a game-encoded name (ChrRam.name) to text; "" when nothing decodes. Only the prefix the
-    ///     decoder can walk is decoded (TextBytes.decodable_prefix); a throw keeps the partial name.</summary>
+    ///     decoder can walk is decoded (TextBytes.decodable_prefix); a throw keeps the partial name and is handed to
+    ///     <see cref="on_decode_failure"/>.</summary>
     public static string decode_name(ReadOnlySpan<byte> raw) {
         int len = raw.IndexOf((byte)0);
         if (len < 0) { len = raw.Length; }
@@ -104,7 +110,10 @@ public static unsafe class BarGame {
         dst.Clear();
         int n;
         try { n = FhEncoding.decode(raw, dst); }
-        catch (Exception) { n = TextBytes.partial_output(dst); }
+        catch (Exception e) {
+            on_decode_failure?.Invoke("decode_name", e, raw.ToArray());
+            n = TextBytes.partial_output(dst);
+        }
         if (n <= 0) { return ""; }
         return Encoding.UTF8.GetString(dst[..n]).Replace("{END}", "").Replace("{BREAK}", " ").Trim();
     }
