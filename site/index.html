@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0f15">
+  <title>Boss Bars — epic boss HP bars &amp; enemy plates for FINAL FANTASY X</title>
+  <meta name="description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster (Steam) that draws a boss HP bar with titles, forms, Overdrive gauge and kill floats, plus health plates over ordinary enemies.">
+  <link rel="canonical" href="https://clankercode.github.io/ffx-bossbars/">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Boss Bars">
+  <meta property="og:title" content="Boss Bars — epic boss HP bars &amp; enemy plates for FINAL FANTASY X">
+  <meta property="og:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, form gems, Overdrive gauges, helper plates, kill floats and fiend HP plates.">
+  <meta property="og:url" content="https://clankercode.github.io/ffx-bossbars/">
+  <meta property="og:image" content="https://clankercode.github.io/ffx-bossbars/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Boss Bars for FINAL FANTASY X HD Remaster: Yojimbo's boss HP bar with title, HP numbers and Overdrive gauge live in-game.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Boss Bars — epic boss HP bars &amp; enemy plates for FINAL FANTASY X">
+  <meta name="twitter:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, form gems, Overdrive gauges, helper plates and fiend HP plates.">
+  <meta name="twitter:image" content="https://clankercode.github.io/ffx-bossbars/img/og-image.png">
+  <meta name="twitter:image:alt" content="Boss Bars for FINAL FANTASY X HD Remaster: Yojimbo's boss HP bar live in-game.">
+  <link rel="preload" as="image" type="image/webp" href="img/hero.webp" fetchpriority="high">
+  <script src="carousel.js" defer></script>
+  <script src="zoom.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="mast">
+    <a class="brand" href="#top">
+      <span class="blade-mark" aria-hidden="true"></span>
+      <span>Boss Bars</span>
+    </a>
+    <span class="mast-sub">FINAL FANTASY X HD REMASTER</span>
+    <nav aria-label="Primary navigation">
+      <a class="jump" href="#shows">What it shows</a>
+      <a class="jump" href="#gallery">Screenshots</a>
+      <a class="jump" href="#install">Install</a>
+      <a class="jump" href="#settings">Settings</a>
+      <a class="mast-cta" href="https://github.com/clankercode/ffx-bossbars/releases/latest">Download <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-media">
+        <picture data-zoom="hero">
+          <img src="img/hero.webp" width="1600" height="900" fetchpriority="high" alt="Yojimbo battle in the Cavern of the Stolen Fayth with the standalone xertrov.bossbars mod active: title plate THE BLADE FOR HIRE — YOJIMBO, tapered purple HP bar at 32,899 / 33,000, and the orange Overdrive blade beneath it.">
+        </picture>
+        <div class="hero-scrim" aria-hidden="true"></div>
+      </div>
+      <div class="hero-copy wrap">
+        <p class="kicker">xertrov.bossbars · Fahrenheit mod · Display only</p>
+        <h1 id="hero-title">Boss Bars<br>for Spira.</h1>
+        <p class="lead">An epic boss HP bar with epithets, form gems, Overdrive gauges and helper plates — plus crisp health plates above ordinary enemies. Reads game memory and draws only; never alters gameplay or saves.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/clankercode/ffx-bossbars/releases/latest">Download latest <span aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="https://github.com/clankercode/ffx-bossbars">View on GitHub <span aria-hidden="true">↗</span></a>
+          <a class="text-action" href="#gallery">See screenshots <span aria-hidden="true">↓</span></a>
+        </div>
+        <p class="meta-strip">Steam build 25501027 · Fahrenheit 1.0.0-alpha12 · FFX only (not X-2) · Standalone or alongside ff33</p>
+      </div>
+    </section>
+
+    <section class="section" id="shows" aria-labelledby="shows-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">01 / What it shows</p>
+          <h2 id="shows-title">Forged for every fight.</h2>
+          <p class="lead">Originally built for ff33 and packaged as a standalone Fahrenheit mod. Every bar scales cleanly across resolutions and stays out of the way of battle menus.</p>
+        </header>
+
+        <figure class="anatomy">
+          <picture data-zoom="yojimbo-bar">
+            <img src="img/yojimbo-bar.webp" width="1040" height="130" loading="lazy" decoding="async" alt="Close-up of the standalone Yojimbo boss bar showing THE BLADE FOR HIRE epithet, Cinzel YOJIMBO title with gilded rules, 32,899 / 33,000 HP numbers, tapered purple blade with quarter ticks, and the orange Overdrive gauge below.">
+          </picture>
+          <figcaption>
+            <span>Standalone capture · Yojimbo (1080p native crop)</span>
+            <span>Epithet · Cinzel title · tapered blade · Overdrive bar</span>
+          </figcaption>
+        </figure>
+
+        <div class="herald-rule" aria-hidden="true"><span></span><i></i><span></span></div>
+
+        <ul class="feature-grid">
+          <li class="card">
+            <h3>Boss bar with titles &amp; HP</h3>
+            <p>Draws across the top of the screen with the boss's name and custom epithet in Cinzel, optional current and maximum HP numbers, a smooth drain with a glowing lagging ember chip, and a frosted-glass or polished-black track.</p>
+          </li>
+          <li class="card card-crimson">
+            <h3>Phases &amp; final form</h3>
+            <p>Multi-form bosses display form gems marking spent, active and sealed phases. When the last form begins, the bar shifts to a crimson treatment with a <strong>FINAL FORM</strong> watermark and crimson accents.</p>
+          </li>
+          <li class="card">
+            <h3>Boss Overdrive gauge</h3>
+            <p>A slim blade tucked directly beneath the HP bar whenever a boss has an Overdrive gauge. The game's own enemy Overdrive bar is hidden while the boss bar draws it, so it is never shown twice.</p>
+          </li>
+          <li class="card">
+            <h3>Damage, kill &amp; overkill floats</h3>
+            <p>Reads the game's own shown damage numbers through a chained <code>MsSubHP</code> hook to animate damage and kill floats, with four selectable overkill styles: Crimson Radiance, Gilded Break, Crimson Shatter and Radiant.</p>
+          </li>
+          <li class="card">
+            <h3>Helpers &amp; multi-boss layouts</h3>
+            <p>Boss helpers (such as Mortiorchis or Yu Pagodas) get centred Ink-blade plates under the main bar. Multi-boss fights support two layouts: <strong>Lead + row</strong> (biggest threat on the main bar) or <strong>Peers</strong> (equal side-by-side bars).</p>
+          </li>
+          <li class="card">
+            <h3>Fiend HP plates</h3>
+            <p>Health plates anchored above ordinary enemies in four themes (<code>ink</code>, <code>tile</code>, <code>numbers</code>, <code>bare</code>). Crowds switch automatically to compact number-only plates, and plates move, fade or hide to stay clear of the battle HUD.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="gallery" aria-labelledby="gallery-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">02 / In-game screenshots</p>
+          <h2 id="gallery-title">In the arena.</h2>
+          <p class="lead">Click any screenshot to inspect it full screen with pan and zoom. Use the arrow buttons or keyboard left/right keys to step through the gallery.</p>
+        </header>
+
+        <div class="carousel" role="group" aria-roledescription="carousel" aria-label="In-game screenshots of Boss Bars" tabindex="0">
+          <div class="slides">
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="1 of 6">
+              <picture data-zoom="yunalesca-chip">
+                <img src="img/yunalesca-chip.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Yunalesca form 1 of 3 in-game: FIRST HIGH SUMMONER YUNALESCA bar at 15,000 / 24,000 with an orange ember chip and glowing sparks trailing the hit.">
+              </picture>
+              <figcaption>
+                <strong>Yunalesca · Form 1/3</strong>
+                <span>Ember damage chip with sparks after a 9,000 HP hit, three form gems</span>
+              </figcaption>
+            </figure>
+
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 6">
+              <picture data-zoom="yunalesca-final">
+                <img src="img/yunalesca-final.webp" width="1408" height="792" loading="lazy" decoding="async" alt="Yunalesca final form 3 of 3 in-game: MOTHER OF THE ETERNAL CALM YUNALESCA with crimson FINAL FORM watermark, crimson bar fill at 50,001 / 60,000, and third form gem lit crimson.">
+              </picture>
+              <figcaption>
+                <strong>Yunalesca · Final Form 3/3</strong>
+                <span>Crimson final-form rules, lit third gem and FINAL FORM watermark</span>
+              </figcaption>
+            </figure>
+
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="3 of 6">
+              <picture data-zoom="seymour-flux">
+                <img src="img/seymour-flux.webp" width="1248" height="702" loading="lazy" decoding="async" alt="Seymour Flux on Mt. Gagazet: MAESTER ASCENDANT SEYMOUR FLUX boss bar at 70,000 / 70,000 with MORTIORCHIS 1,800 Ink-blade helper plate centred beneath.">
+              </picture>
+              <figcaption>
+                <strong>Seymour Flux &amp; Mortiorchis</strong>
+                <span>Centred Ink-blade helper plate tucked cleanly beneath the main bar</span>
+              </figcaption>
+            </figure>
+
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="4 of 6">
+              <picture data-zoom="bfa-tiers">
+                <img src="img/bfa-tiers.webp" width="1240" height="600" loading="lazy" decoding="async" alt="Four stacked live captures of Braska's Final Aeon boss bar at 60,000, 36,000, 24,000 and 9,000 HP showing sapphire healthy fill shifting to amber below 50 percent and critical crimson-orange at 15 percent.">
+              </picture>
+              <figcaption>
+                <strong>Braska's Final Aeon · HP colour tiers</strong>
+                <span>Per-boss sapphire theme shifting through amber (&lt;50%) and critical red-orange (≤25%)</span>
+              </figcaption>
+            </figure>
+
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="5 of 6">
+              <picture data-zoom="fiends-mihen">
+                <img src="img/fiends-mihen.webp" width="1224" height="689" loading="lazy" decoding="async" alt="Three ordinary enemies on the Mi'ihen Highroad: Raldo with a -120 damage float and 348 HP, White Element at 390 HP, and Floating Eye at 59 HP wearing Ink-blade fiend HP plates.">
+              </picture>
+              <figcaption>
+                <strong>Fiend HP plates · Mi'ihen Highroad</strong>
+                <span>Default Ink-blade plates above Raldo (-120 hit), White Element and Floating Eye</span>
+              </figcaption>
+            </figure>
+
+            <figure class="slide" role="group" aria-roledescription="slide" aria-label="6 of 6">
+              <picture data-zoom="fiends-crowd">
+                <img src="img/fiends-crowd.webp" width="1344" height="756" loading="lazy" decoding="async" alt="Eight Sinscales in Zanarkand displaying compact number-only HP plates neatly shifted above the party HP panel so they do not cover the battle HUD.">
+              </picture>
+              <figcaption>
+                <strong>Crowd compact mode &amp; HUD avoidance</strong>
+                <span>Eight Sinscales automatically switch to compact plates lifted above the party HUD</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <button class="car-btn car-prev" type="button" aria-label="Previous screenshot">‹</button>
+          <button class="car-btn car-next" type="button" aria-label="Next screenshot">›</button>
+          <div class="car-controls">
+            <div class="car-dots" role="tablist" aria-label="Choose screenshot"></div>
+            <span class="car-count" aria-live="polite">1 / 6</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">03 / Install</p>
+          <h2 id="install-title">Ready in three steps.</h2>
+          <p class="lead">Requires <strong>FINAL FANTASY X HD Remaster</strong> on Steam (build <code>25501027</code>, FFX only — not FFX-2) and <strong>Fahrenheit 1.0.0-alpha12</strong>.</p>
+        </header>
+
+        <ol class="steps">
+          <li>
+            <h3>Install Fahrenheit alpha12</h3>
+            <p>Download <a href="https://github.com/fahrenheit-crew/fahrenheit/releases/tag/v1.0.0-alpha12">Fahrenheit v1.0.0-alpha12</a> and follow its <a href="https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-install.md">installation guide</a> (includes the x86 .NET 10 runtime).</p>
+          </li>
+          <li>
+            <h3>Copy the mod folder</h3>
+            <p>Grab <code>xertrov.bossbars-&lt;version&gt;.zip</code> from the <a href="https://github.com/clankercode/ffx-bossbars/releases/latest">latest release</a> and extract the <code>xertrov.bossbars</code> folder into Fahrenheit's <code>mods/</code> folder.</p>
+          </li>
+          <li>
+            <h3>Add to load order &amp; play</h3>
+            <p>Add <code>xertrov.bossbars</code> on its own line in <code>mods/loadorder</code>, then launch FFX through Fahrenheit. Press <strong>F7</strong> in-game to tweak settings.</p>
+          </li>
+        </ol>
+
+        <aside class="callout" aria-labelledby="ff33-title">
+          <div class="callout-badge">Works with ff33</div>
+          <div>
+            <h3 id="ff33-title">Automatic stand-down beside <code>ff33.control</code></h3>
+            <p>If you also run <code>ff33.control</code>, it compiles the same bar code and draws the bars itself. <code>xertrov.bossbars</code> detects <code>ff33.control</code> during init — before installing any hook or subscription — and stays off so you never see duplicate bars. While <code>ff33.control</code> is loaded, the F7 <strong>Boss bars</strong> page notes in its title that its settings do nothing there; use <code>ff33.control</code>'s own OSD settings page instead.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="settings" aria-labelledby="settings-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="kicker">04 / Settings</p>
+          <h2 id="settings-title">Configure on the F7 page.</h2>
+          <p class="lead">Press <strong>F7</strong> during play and open <strong>Boss bars</strong>. Setting IDs use the <code>hpbars.*</code> namespace shared with ff33.</p>
+        </header>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Setting</th>
+                <th scope="col">What it controls</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Boss HP bar<span class="setting-id"><code>hpbars.enabled</code></span></th>
+                <td>Toggle the boss HP bar at the top of the screen on or off.</td>
+              </tr>
+              <tr>
+                <th scope="row">Boss HP numbers<span class="setting-id"><code>hpbars.hp_numbers</code></span></th>
+                <td>Show or hide current and maximum HP on the boss bar.</td>
+              </tr>
+              <tr>
+                <th scope="row">Boss helper gap<span class="setting-id"><code>hpbars.helper_gap</code></span></th>
+                <td>Distance in 1080p pixels between the boss/Overdrive frame and helper plates.</td>
+              </tr>
+              <tr>
+                <th scope="row">Glass / Tinted track<span class="setting-id"><code>hpbars.track_glass</code> · <code>hpbars.track_tint</code></span></th>
+                <td>Draw the empty track as frosted glass (or polished black), optionally tinted with the boss form's colour.</td>
+              </tr>
+              <tr>
+                <th scope="row">Overkill float look<span class="setting-id"><code>hpbars.overkill_style</code></span></th>
+                <td>Choose from four overkill styles: Crimson Radiance (0), Gilded Break (1), Crimson Shatter (2), or Radiant (3).</td>
+              </tr>
+              <tr>
+                <th scope="row">Multi-boss bar<span class="setting-id"><code>hpbars.multiboss_layout</code></span></th>
+                <td><code>0</code> Lead + row (biggest threat on the main bar, co-bosses underneath) or <code>1</code> Peers (group title with equal side-by-side bars).</td>
+              </tr>
+              <tr>
+                <th scope="row">Fiend HP bars<span class="setting-id"><code>hpbars.fiends.*</code></span></th>
+                <td>Toggle plates over ordinary enemies and tune gap, theme (<code>ink</code>, <code>tile</code>, <code>numbers</code>, <code>bare</code>), width, tile names &amp; HP, crowd compact threshold, targeted focus, visibility (<code>always</code>, <code>after_hit_or_target</code>, <code>targeted_only</code>), overlap (<code>stack</code>, <code>fade</code>) and HUD handling (<code>move_up</code>, <code>fade</code>, <code>hide</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="notes" aria-labelledby="notes-title">
+      <div class="wrap two-col">
+        <div>
+          <p class="kicker">05 / Known gaps</p>
+          <h2 id="notes-title">Honest limits.</h2>
+          <ul class="notes-list">
+            <li><strong>No game-over edge.</strong> Fahrenheit 1.0.0-alpha12 does not expose a game-over event. After a wipe, the boss bar clears when the battle closes, or on the reload or return to title that follows.</li>
+            <li><strong>Standalone vs. ff33 extras.</strong> Boss music cues, screenshot fade, and Delta Attack joint threat attribution live in <code>ff33.control</code>; in standalone mode each hit in a co-boss fight still scores its attacker normally.</li>
+            <li><strong>Build &amp; game scope.</strong> Supports FINAL FANTASY X HD Remaster on Steam build <code>25501027</code> only; other builds and FFX-2 are not supported.</li>
+            <li><strong>Fair play &amp; display only.</strong> The mod never writes game memory, never calls game functions, and sends nothing to external programs. Because it shows enemy HP without Scan or Sensor, treat it as a viewer overlay.</li>
+          </ul>
+        </div>
+
+        <div id="licence">
+          <p class="kicker">06 / Licence &amp; fonts</p>
+          <h2>Public domain code.<br>Open-licensed fonts.</h2>
+          <p class="body-copy"><code>xertrov.bossbars</code> itself is dual-licensed under the <strong>Unlicense OR CC0-1.0</strong>, at your option (<a href="https://github.com/clankercode/ffx-bossbars/blob/main/LICENSE">full texts in LICENSE</a>). No game files or extracted data are shipped; enemy names are read from the running game.</p>
+          <p class="body-copy">The bundled fonts — also used on this page — are licensed separately under the <strong>SIL Open Font License 1.1</strong> (<a href="https://github.com/clankercode/ffx-bossbars/blob/main/THIRD-PARTY-NOTICES.md">THIRD-PARTY-NOTICES.md</a>):</p>
+          <ul class="font-list">
+            <li><strong>Cinzel</strong> — <a href="fonts/Cinzel-OFL.txt">Cinzel-OFL.txt</a></li>
+            <li><strong>Barlow Semi Condensed</strong> — <a href="fonts/BarlowSemiCondensed-OFL.txt">BarlowSemiCondensed-OFL.txt</a></li>
+            <li><strong>Rubik</strong> — <a href="fonts/Rubik-OFL.txt">Rubik-OFL.txt</a></li>
+          </ul>
+          <p class="body-copy muted">Built on <a href="https://github.com/fahrenheit-crew/fahrenheit">Fahrenheit</a> (LGPL-3.0, installed separately). Fan-made mod; not affiliated with Square Enix.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="blade-mark" aria-hidden="true"></span>
+        <span>xertrov.bossbars</span>
+      </div>
+      <nav aria-label="Project links">
+        <a href="https://github.com/clankercode/ffx-bossbars">GitHub repository</a>
+        <a href="https://github.com/clankercode/ffx-bossbars/releases">Releases</a>
+        <a href="https://github.com/clankercode/ffx-bossbars/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/clankercode/ffx-bossbars/issues">Report an issue</a>
+      </nav>
+      <p class="footer-legal">Code: Unlicense OR CC0-1.0 · Fonts: SIL OFL 1.1 · Fan-made, not affiliated with Square Enix.</p>
+    </div>
+  </footer>
+</body>
+</html>

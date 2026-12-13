@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Boss Bars social preview source</title>
+  <!-- Render this source at 1200x630 (DPR 1) into site/img/og-image.png. -->
+  <style>
+    @font-face {
+      font-family: 'Cinzel';
+      src: url('../../site/fonts/Cinzel-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'Barlow Semi Condensed';
+      src: url('../../site/fonts/BarlowSemiCondensed-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 1200px; height: 630px; margin: 0; overflow: hidden; }
+    body { background: #0c0e14; color: #f2f4fa; font-family: 'Barlow Semi Condensed', system-ui, sans-serif; }
+    main { position: relative; width: 100%; height: 100%; isolation: isolate; padding: 66px 70px; display: flex; flex-direction: column; justify-content: flex-end; }
+    .bg {
+      position: absolute; z-index: -2; inset: 0;
+      width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%;
+    }
+    main::before {
+      content: ''; position: absolute; z-index: -1; inset: 0;
+      background:
+        linear-gradient(180deg, transparent 0%, transparent 32%, #0c0e14cc 64%, #0c0e14fa 100%),
+        radial-gradient(ellipse 68% 60% at 24% 88%, #0c0e14ee 0%, #0c0e1499 54%, transparent 86%);
+    }
+    main::after {
+      content: ''; position: absolute; inset: 26px;
+      border: 1px solid #e2b96360; pointer-events: none;
+    }
+    p, h1 { margin: 0; }
+    .game {
+      color: #e2b963; font-size: 22px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+    }
+    h1 {
+      margin-top: 10px;
+      font: 700 84px/1 'Cinzel', Georgia, serif;
+      letter-spacing: 0.04em; color: #f7f8fc;
+      text-shadow: 0 4px 24px #000000cc;
+    }
+    .rule {
+      display: flex; align-items: center; gap: 14px;
+      width: 460px; margin-top: 18px;
+    }
+    .rule span { flex: 1; height: 2px; background: linear-gradient(90deg, #e2b963, #d84755); }
+    .rule i { width: 10px; height: 10px; background: #e2b963; transform: rotate(45deg); }
+    .pitch {
+      margin-top: 18px; font-size: 30px; font-weight: 700;
+      letter-spacing: 0.03em; color: #e2e6f2; max-width: 34ch;
+    }
+    .meta {
+      margin-top: 14px; font-size: 20px; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase; color: #a8b0c4;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="bg" src="../../site/img/hero.webp" alt="">
+    <p class="game">FINAL FANTASY X HD REMASTER · FAHRENHEIT MOD</p>
+    <h1>Boss Bars</h1>
+    <div class="rule"><i></i><span></span></div>
+    <p class="pitch">Epic boss HP bars, form gems, Overdrive gauges &amp; fiend plates.</p>
+    <p class="meta">xertrov.bossbars · Display only · Standalone or with ff33</p>
+  </main>
+</body>
+</html>
