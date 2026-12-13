@@ -21,7 +21,7 @@ mod framework and only draws: it never changes the game, your saves or the game'
 
 ## Install
 
-1. Install Fahrenheit 1.0.0-alpha12 for FFX (see its wiki).
+1. Install Fahrenheit 1.0.0-alpha12 for FFX (see its wiki). It supports FINAL FANTASY X/X-2 HD Remaster on Steam, build 25501027; other builds are not supported. FFX only (not X-2).
 2. Copy the `xertrov.bossbars` folder from the release zip into Fahrenheit's `mods/` folder.
 3. Add `xertrov.bossbars` on its own line in `mods/loadorder`.
 4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss bars**.

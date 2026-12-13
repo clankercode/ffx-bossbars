@@ -43,9 +43,8 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
     private int _last_state = -1;        // g_BtlStatus at the last edge pass
 
-    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
-    private delegate void SubHpFn(int chr_id, Chr* chr, int amount, int other, int x, uint flags, uint style);
-    private SubHpFn? _sub_hp_hook, _sub_hp_next;
+    // MsSubHP 0x38E230: Fahrenheit's own declaration (FhCall.MsSubHP, cdecl; args 3/6/7 = amount, flags, style)
+    private Fahrenheit.FFX.FhCall.d_MsSubHP? _sub_hp_hook, _sub_hp_next;
 
     public BossBarsModule() {
         // alpha12: the provider must be made in the constructor (one per module)
@@ -67,7 +66,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         _feed = new BarFeed(this, _logger);
 
         _sub_hp_hook = h_sub_hp;
-        bool sub_hp = at<SubHpFn>(OFF_SUB_HP).hook(this, _sub_hp_hook);
+        bool sub_hp = Fahrenheit.FFX.FhCall.MsSubHP.hook(this, _sub_hp_hook);
         _logger.Info($"hook MsSubHP (shown damage numbers): {(sub_hp ? "ok" : "FAILED (no kill floats, no co-boss threat)")}");
         _feed.hook_native_od(this);
 
@@ -115,7 +114,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
 
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private void h_sub_hp(int chr_id, Chr* chr, int amount, int other, int x, uint flags, uint style) {
-        var next = _sub_hp_next ??= at<SubHpFn>(OFF_SUB_HP).chain_from(_sub_hp_hook!).fnptr!;
+        var next = _sub_hp_next ??= Fahrenheit.FFX.FhCall.MsSubHP.chain_from(_sub_hp_hook!).fnptr!;
         next(chr_id, chr, amount, other, x, flags, style);
         if ((flags & 1) == 0 || _feed is not { } feed) { return; }   // bit 0: the game shows a number
         try {
