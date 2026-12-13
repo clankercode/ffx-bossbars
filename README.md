@@ -1,0 +1,59 @@
+# Boss Bars (`xertrov.bossbars`)
+
+Boss Bars is a mod for **FINAL FANTASY X HD Remaster** (Steam) that gives every boss fight a proper boss HP bar and
+puts small health plates over ordinary enemies. It runs on the [Fahrenheit](https://github.com/fahrenheit-crew/fahrenheit)
+mod framework and only draws: it never changes the game, your saves or the game's files.
+
+<!-- TODO screenshot: the boss bar in a boss fight at 1080p (docs/images/boss-bar.jpg), then one of the enemy plates -->
+*Screenshot to come.*
+
+## What it shows
+
+- **A boss bar** across the top of the screen: the boss's name and title, its HP (with numbers, if you like), a
+  smooth drain with a lagging chip, and a frosted-glass track.
+- **Phases and forms.** When a boss changes form the bar marks it, and the last form gets its own look.
+- **The boss's Overdrive gauge** under the bar, where the boss has one. The game's own small gauge is hidden while
+  the bar shows it, so it is not drawn twice.
+- **Damage and kill floats.** The numbers are the game's own; an overkill finishes in its own style.
+- **Helpers and co-bosses.** Small plates for a boss's helpers; fights with several bosses get a lead bar with a
+  row under it, or equal bars side by side.
+- **Health plates over ordinary enemies**, sized for crowds, out of the way of the battle menus.
+
+## Install
+
+1. Install Fahrenheit 1.0.0-alpha12 for FFX (see its wiki).
+2. Copy the `xertrov.bossbars` folder from the release zip into Fahrenheit's `mods/` folder.
+3. Add `xertrov.bossbars` on its own line in `mods/loadorder`.
+4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss bars**.
+
+If you also run `ff33.control` (the ff33 project's control mod), it already draws these bars; Boss Bars notices and
+stays off, so you never see two.
+
+## Settings
+
+| Setting | What it does |
+|---|---|
+| Boss HP bar | The boss bar on or off. |
+| Boss HP numbers | Current and maximum HP on the bar. |
+| Boss helper gap | Space between the bar and a helper's plate. |
+| Glass track / Tinted glass track | The empty part of the bar as frosted glass (or polished black), tinted or not. |
+| Overkill float look | Four styles for an overkill's number. |
+| Multi-boss bar | Lead + row, or peers. |
+| Fiend HP bars | Plates over ordinary enemies on or off, and their gap, theme, width, names, HP, crowd threshold, visibility and how they avoid the HUD. |
+
+## Fair play
+
+The bars are for watching a fight. They show HP that the game does not show the player without Scan or Sensor, so
+think of them as a viewer overlay. The mod gives nothing to any other program.
+
+## Build
+
+```sh
+dotnet build Xertrov.BossBars.slnx -c Release -warnaserror   # -> artifacts/deploy/rel/mods/xertrov.bossbars/
+dotnet test tests/Xertrov.BossBars.Tests -c Release
+scripts/package.sh 0.1.0                                      # -> artifacts/package/xertrov.bossbars-0.1.0.zip
+```
+
+## Licence
+
+MIT (see `LICENSE`; TODO-confirm: the licence choice is not confirmed yet, so do not publish before it is). Fonts: SIL Open Font License 1.1 (see `THIRD-PARTY-NOTICES.md`).

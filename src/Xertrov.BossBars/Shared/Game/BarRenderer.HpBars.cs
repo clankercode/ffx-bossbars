@@ -1,6 +1,7 @@
-// Lane hpbars1 / epicbar: the boss HP bar's drawing (render thread), part of McpOsdModule (the strip's module, so it
-// shares the save/load and agent screenshot policy, but not the strip toggle). The
-// numbers come from ControlModule.osd_hp_bars() (HpBars.cs); the decisions are in HpBars.Pure.cs and HpHerald.Pure.cs.
+// Lane hpbars1 / epicbar: the boss HP bar's drawing (render thread). The host's render_imgui calls draw_hp_bars (in
+// ff33.control: McpOsdModule, inside the strip's pass and its save/load and screenshot policy, but not the strip
+// toggle). The numbers come from BarFeed.osd_hp_bars() (BarFeed.HpBars.cs); the decisions are in HpBars.Pure.cs and
+// HpHerald.Pure.cs.
 //
 // Look (lane epicbar, Max 2026-11-29: gallery option A "Herald", ~/served-html/ff33/epic-bossbar/mock.html drawA): no
 // plate, a feathered dark scrim; the epithet in Cinzel over the boss's name in Cinzel (silver, top to bottom), gold

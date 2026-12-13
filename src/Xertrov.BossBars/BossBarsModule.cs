@@ -28,9 +28,6 @@ namespace Xertrov.BossBars;
 
 [FhLoad(FhGameId.FFX)]
 public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHost {
-    /// <summary>The mod that hosts the same bars itself; when it is loaded this one stands down.</summary>
-    public const string FF33_CONTROL_ID = "ff33.control";
-
     private sealed class Settings(BarSettings bars) : FhSettingProvider<BossBarsModule> {
         protected override IEnumerable<FhSetting> get() => [.. bars.boss(), .. bars.fiend()];
     }
@@ -59,14 +56,11 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         catch (Exception e) { _settings_error = e.Message; }
     }
 
-    /// <summary>The mod ids loaded this session include ff33.control.</summary>
-    public static bool ff33_loaded(IEnumerable<string> mod_ids) => mod_ids.Contains(FF33_CONTROL_ID, StringComparer.OrdinalIgnoreCase);
-
     public override bool init(FhModContext mod_context, FileStream global_state_file) {
         // the stand-down check runs before any hook or subscription
-        if (ff33_loaded(FhApi.Mods.get_mods().Select(m => m.Manifest.Id))) {
+        if (StandDown.ff33_loaded(FhApi.Mods.get_mods().Select(m => m.Manifest.Id))) {
             _standing_down = true;
-            _logger.Info($"{FF33_CONTROL_ID} is loaded and draws the boss bar and enemy plates itself; xertrov.bossbars stands down (nothing hooked)");
+            _logger.Info($"{StandDown.FF33_CONTROL_ID} is loaded and draws the boss bar and enemy plates itself; xertrov.bossbars stands down (nothing hooked)");
             return true;
         }
         _renderer = new BarRenderer(this, _bars, _logger, Path.Join(mod_context.Paths.ResourcesDir.FullName, "fonts"));
