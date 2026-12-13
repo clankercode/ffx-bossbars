@@ -1,0 +1,189 @@
+// xertrov.bossbars' own module: hosts the shared bars (Shared/Game) when ff33.control is not loaded.
+//
+// Stand-down: ff33.control compiles the same Shared/ code into its own DLL and draws the bars itself. When it is in
+// the load order, this module logs that and returns from init before it hooks or subscribes anything, so there is
+// one bar and one pair of native-OD hooks. Fahrenheit builds every mod's context before any module's init, so the
+// check sees ff33.control wherever it sits in the load order.
+//
+// Alone it needs only game memory and Fahrenheit:
+//   game thread    PreUpdate: od_tick (the boss OD gauges) then tick_pre (battle edges from g_BtlStatus, the actor
+//                  read); PostUpdate: tick_post (the fiend plates' snapshot). MsSubHP is hooked (chained, the original
+//                  first) for the shown damage numbers: an enemy's feeds the kill float, a party member's scores the
+//                  co-boss that dealt it. PostLoadGame / PostReturnToTitle drop the bar; the save menu hides it.
+//   render thread  render_imgui: the boss bar, then the fiend plates, on ImGui's background list.
+// Display only: it never writes game memory, never calls a game function, and hands nothing to any other mod. The
+// bars show what the game shows to the player plus HP numbers; there is no readout.
+//
+// Not in the standalone (ff33.control has them): the boss music cues, the screenshot fade, and Delta Attack's joint
+// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker).
+
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Fahrenheit.FFX;
+using Fahrenheit.FFX.Battle;
+using Hexa.NET.ImGui;
+using static Xertrov.BossBars.BarGame;
+
+namespace Xertrov.BossBars;
+
+[FhLoad(FhGameId.FFX)]
+public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHost {
+    /// <summary>The mod that hosts the same bars itself; when it is loaded this one stands down.</summary>
+    public const string FF33_CONTROL_ID = "ff33.control";
+
+    private sealed class Settings(BarSettings bars) : FhSettingProvider<BossBarsModule> {
+        protected override IEnumerable<FhSetting> get() => [.. bars.boss(), .. bars.fiend()];
+    }
+
+    private readonly BarSettings? _bars;
+    private readonly string? _settings_error;
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+    private BarRenderer? _renderer;
+    private BarFeed? _feed;
+    private bool _standing_down, _draw_failed, _hook_failed_logged;
+    private volatile bool _save_menu;
+    private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
+    private int _last_state = -1;        // g_BtlStatus at the last edge pass
+
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void SubHpFn(int chr_id, Chr* chr, int amount, int other, int x, uint flags, uint style);
+    private SubHpFn? _sub_hp_hook, _sub_hp_next;
+
+    public BossBarsModule() {
+        // alpha12: the provider must be made in the constructor (one per module)
+        try {
+            _bars = new BarSettings();
+            _ = new Settings(_bars);
+        }
+        catch (Exception e) { _settings_error = e.Message; }
+    }
+
+    /// <summary>The mod ids loaded this session include ff33.control.</summary>
+    public static bool ff33_loaded(IEnumerable<string> mod_ids) => mod_ids.Contains(FF33_CONTROL_ID, StringComparer.OrdinalIgnoreCase);
+
+    public override bool init(FhModContext mod_context, FileStream global_state_file) {
+        // the stand-down check runs before any hook or subscription
+        if (ff33_loaded(FhApi.Mods.get_mods().Select(m => m.Manifest.Id))) {
+            _standing_down = true;
+            _logger.Info($"{FF33_CONTROL_ID} is loaded and draws the boss bar and enemy plates itself; xertrov.bossbars stands down (nothing hooked)");
+            return true;
+        }
+        _renderer = new BarRenderer(this, _bars, _logger, Path.Join(mod_context.Paths.ResourcesDir.FullName, "fonts"));
+        _feed = new BarFeed(this, _logger);
+
+        _sub_hp_hook = h_sub_hp;
+        bool sub_hp = at<SubHpFn>(OFF_SUB_HP).hook(this, _sub_hp_hook);
+        _logger.Info($"hook MsSubHP (shown damage numbers): {(sub_hp ? "ok" : "FAILED (no kill floats, no co-boss threat)")}");
+        _feed.hook_native_od(this);
+
+        FhApi.Events.Common.GameLoop.PreUpdate.subscribe(_ => pre_update());
+        FhApi.Events.Common.GameLoop.PostUpdate.subscribe(_ => _feed.tick_post());
+        FhApi.Events.Common.GameLoop.PostLoadGame.subscribe(_ => on_drop());
+        FhApi.Events.Common.GameLoop.PostReturnToTitle.subscribe(_ => on_drop());
+        FhApi.Events.Common.GameLoop.PostOpenSaveMenu.subscribe(_ => _save_menu = true);
+        FhApi.Events.Common.GameLoop.PostCloseSaveMenu.subscribe(_ => _save_menu = false);
+        _logger.Info("xertrov.bossbars up" + (_settings_error != null ? $"; no settings page: {_settings_error}" : ""));
+        return true;
+    }
+
+    private static FhCallHandle<T> at<T>(nint off) where T : Delegate => new(new FhCallLocation("FFX.exe", off));
+
+    // ---- game thread ----
+    private void on_drop() {
+        Volatile.Write(ref _drop_pending, 1);
+        _feed?.od_bar.arm();
+    }
+
+    private void pre_update() {
+        if (_feed == null) { return; }
+        try { _feed.od_tick(); }
+        catch (Exception e) {
+            if (!_hook_failed_logged) { _hook_failed_logged = true; _logger.Error($"boss OD gauges: {e.Message}"); }
+        }
+        _feed.tick_pre();   // catches and logs its own errors
+    }
+
+    /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0: the end)
+    ///     and a load or the title since the last pass (a drop, first).</summary>
+    void IBarFeedHost.drain_edges(BarFeed feed) {
+        if (Interlocked.Exchange(ref _drop_pending, 0) != 0) { feed.drop(); }
+        int bs = battle_state();
+        int last = _last_state;
+        _last_state = bs;
+        if (last < 0) { return; }   // the first pass: tick_pre opens a battle already running
+        if (last == 0 && bs != 0) { feed.battle_start(battle_scene_now() ?? 0); }
+        else if (last != 0 && bs == 0) { feed.battle_end(); }
+    }
+
+    /// <summary>Nothing queued: h_sub_hp hands each party hit over as it happens (same thread).</summary>
+    void IBarFeedHost.drain_threat(BarFeed feed) { }
+
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private void h_sub_hp(int chr_id, Chr* chr, int amount, int other, int x, uint flags, uint style) {
+        var next = _sub_hp_next ??= at<SubHpFn>(OFF_SUB_HP).chain_from(_sub_hp_hook!).fnptr!;
+        next(chr_id, chr, amount, other, x, flags, style);
+        if ((flags & 1) == 0 || _feed is not { } feed) { return; }   // bit 0: the game shows a number
+        try {
+            feed.on_damage(chr_id, amount);
+            Chr* chrs = Globals.Battle.player_characters;
+            if (chr == null || chrs == null || chr_id is < 0 or >= BTL_ACTOR_COUNT || chr->in_battle == 0
+                || is_enemy(chr, chr_id) || style == SUB_HP_STYLE_POISON) { return; }
+            // AfterDamageProcess's attacker, still this hit's while MsSubHP runs (the target's own slot after poison)
+            int who = ((byte*)chr)[CHR_LAST_ATTACKER];
+            if (who != chr_id && who < BTL_ACTOR_COUNT && chrs[who].in_battle != 0) {
+                feed.on_party_damage(now_ms, amount, who);
+            }
+        }
+        catch (Exception e) {
+            if (!_hook_failed_logged) { _hook_failed_logged = true; _logger.Error($"damage numbers: {e.Message}"); }
+        }
+    }
+
+    // ---- render thread ----
+    public override void render_imgui() {
+        if (_standing_down || _draw_failed || _renderer is not { } r) { return; }
+        r.begin_frame();
+        try {
+            if (_save_menu) { r.clear_native_od_present(); return; }
+            Vector2 disp = display();
+            if (disp.X <= 0 || disp.Y <= 0) { r.clear_native_od_present(); return; }
+            double now = now_ms;
+            ImDrawListPtr dl = ImGui.GetBackgroundDrawList();
+            ImFontPtr font = ImGui.GetFont();
+            r.draw_hp_bars(dl, font, _feed, [], disp, now);
+            r.draw_fiend_bars(dl, font, _feed, [], disp, now);
+            r.publish_native_od_present(_feed?.native_od_draw_pass ?? 0, now, 1f);
+        }
+        catch (Exception e) {
+            _draw_failed = true;
+            r.clear_native_od_present();
+            _logger.Error($"boss bars: drawing failed, now off until restart: {e}");
+        }
+    }
+
+    /// <summary>The area the bars lay out on: ImGui's display size, cut to the backbuffer when that is smaller.</summary>
+    private Vector2 display() {
+        OsdViewport v = OsdViewports.of(viewport);
+        if (v.w > 0 && v.h > 0) { return new Vector2(v.w, v.h); }
+        Vector2 d = ImGui.GetIO().DisplaySize;
+        return d;
+    }
+
+    // ---- IBarRenderHost / IBarFeedHost ----
+    public double now_ms => _clock.Elapsed.TotalMilliseconds;
+    public float alpha => 1f;
+    public (bool holding, float alpha) alpha_snapshot() => (false, 1f);
+    public IBarSfx? sfx => null;
+    public (nint device, nint context, nint swapchain) d3d() => BarGame.d3d();
+    public BarRenderer? renderer => _renderer;
+    public bool save_menu_open => _save_menu;
+
+    public OsdViewportInput viewport {
+        get {
+            Vector2 d = ImGui.GetIO().DisplaySize;
+            (int bw, int bh) = back_buffer();
+            return new OsdViewportInput(d.X, d.Y, bw, bh, 0, 0, 0, 0);
+        }
+    }
+}

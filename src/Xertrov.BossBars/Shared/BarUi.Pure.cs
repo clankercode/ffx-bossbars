@@ -24,4 +24,26 @@ public static class BarUi {
         return new ChatRect(axis(current.x0, target.x0, remaining), axis(current.y0, target.y0, remaining),
                             axis(current.x1, target.x1, remaining), axis(current.y1, target.y1, remaining));
     }
+
+    /// <summary>FFX's battle help bar (InputDisplayZones.BATTLE_HELP_BAR), fractions of the display.</summary>
+    public static readonly BarZone BATTLE_HELP_BAR = new(0.07f, 0.08f, 0.92f, BATTLE_HELP_BAR_Y1);
+    /// <summary>The battle command menu with its sub-windows (InputDisplayZones.BATTLE_COMMAND_MENU).</summary>
+    public static readonly BarZone BATTLE_COMMAND_MENU = new(0.03f, 0.74f, 0.52f, 0.96f);
+    /// <summary>The Overdrive / Trigger tabs above the command menu (InputDisplayZones.BATTLE_OVERDRIVE_TAB).</summary>
+    public static readonly BarZone BATTLE_OVERDRIVE_TAB = new(141f / 1920f, 742f / 1080f, 506f / 1920f, 807f / 1080f);
+}
+
+/// <summary>A screen area as fractions of the display (0..1 on both axes).</summary>
+public readonly record struct BarZone(float x0, float y0, float x1, float y1) {
+    public ChatRect at(float w, float h) => new(x0 * w, y0 * h, x1 * w, y1 * h);
+}
+
+/// <summary>Alpha of text at <paramref name="x"/> clipped at <paramref name="clip_x"/>: 1 up to <paramref name="soft"/> px
+///     before the edge, then linear down to 0 at it (ff33's OsdChipClip).</summary>
+public static class BarClip {
+    public static float alpha(float x, float clip_x, float soft) {
+        if (x >= clip_x) { return 0; }
+        if (!(soft > 0) || x <= clip_x - soft) { return 1; }
+        return (clip_x - x) / soft;
+    }
 }
