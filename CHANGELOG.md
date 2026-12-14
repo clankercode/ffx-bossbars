@@ -5,6 +5,8 @@
 - Game-over edge by memory read (`g_BtlEndForced`, `g_AtelBattleEndStatus` bit 9, `g_BtlEndGameOver`): after a party
   wipe the boss bar fades out right at the game-over decision instead of waiting for the battle to close, while
   scripted losses (bit 9 set) do not count as a game over.
+- Delta Attack joint threat attribution in standalone mode: reads the acting enemy's parsed command ID (`Chr+0xF5C`)
+  when a hit lands in `MsSubHP` so Delta Attack damage splits across all living co-bosses.
 
 ## [0.1.0] - 2026-12-14
 

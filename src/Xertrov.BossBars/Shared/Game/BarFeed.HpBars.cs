@@ -45,11 +45,12 @@ public sealed unsafe partial class BarFeed {
     /// <summary>An action was used (its command id) or a turn started: the Delta Attack window (HpThreatFeed).</summary>
     public void threat_step(string type, double t, int cmd = -1) => _hpbars_threat.step(type, t, cmd: cmd);
 
-    /// <summary>A shown damage number on the party (<paramref name="attacker"/>: the slot that dealt it, -1 none):
-    ///     the R7 score of the co-boss that dealt it (lane multiboss).</summary>
-    public void on_party_damage(double t, int amount, int attacker) {
+    /// <summary>A shown damage number on the party (<paramref name="attacker"/>: the slot that dealt it, -1 none;
+    ///     <paramref name="cmd"/>: optional hit-time command id from the attacker's Chr+0xF5C): the R7 score of the
+    ///     co-boss that dealt it (lane multiboss).</summary>
+    public void on_party_damage(double t, int amount, int attacker, int cmd = -1) {
         if (!_hpbars.open) { return; }
-        if (_hpbars_threat.step("damage", t, "party", amount, attacker) is { } hit) { _hpbars.dealt(hit.slot, hit.amount, hit.joint); }
+        if (_hpbars_threat.step("damage", t, "party", amount, attacker, cmd) is { } hit) { _hpbars.dealt(hit.slot, hit.amount, hit.joint); }
     }
 
     /// <summary>Per update (PreUpdate, game thread), after the host's edges.</summary>

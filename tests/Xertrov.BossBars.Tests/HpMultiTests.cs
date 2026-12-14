@@ -284,6 +284,27 @@ public class HpMultiTests {
         Assert.Equal([3000.0, 3000.0, 3000.0], new[] { m.threat(20), m.threat(21), m.threat(22) });
     }
 
+    [Theory]
+    [InlineData(HpJoint.DELTA_1A, true)]
+    [InlineData(HpJoint.DELTA_1B, true)]
+    [InlineData(HpJoint.DELTA_2, true)]
+    [InlineData(0x4001, false)]
+    [InlineData(-1, false)]
+    public void direct_hit_command_id_splits_delta_attack_without_action_events(int cmd, bool expected_joint) {
+        var m = started();
+        m.update([A(20, D_MINDY, 2000, 2000), A(21, D_SANDY, 2000, 2000), A(22, D_CINDY, 2000, 2000)]);
+        var feed = new HpThreatFeed();
+        var hit = feed.step("damage", 5000, "party", 9000, 22, cmd)!.Value;
+        Assert.Equal(expected_joint, hit.joint);
+        m.dealt(hit.slot, hit.amount, hit.joint);
+        if (expected_joint) {
+            Assert.Equal([3000.0, 3000.0, 3000.0], new[] { m.threat(20), m.threat(21), m.threat(22) });
+        }
+        else {
+            Assert.Equal([0.0, 0.0, 9000.0], new[] { m.threat(20), m.threat(21), m.threat(22) });
+        }
+    }
+
     // ---- lane bossodbar2 (multiboss review r2) ----
 
     [Fact]

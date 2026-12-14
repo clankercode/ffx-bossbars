@@ -14,9 +14,9 @@
 // Display only: it never writes game memory, never calls a game function, and hands nothing to any other mod. The
 // bars show what the game shows to the player plus HP numbers; there is no readout.
 //
-// Not in the standalone (ff33.control has them): the boss music cues, the screenshot fade, and Delta Attack's joint
-// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker). The game-over
-// edge is read from game memory (g_BtlEndForced, g_AtelBattleEndStatus bit 9, g_BtlEndGameOver) so a wipe ends the bar
+// Not in the standalone (ff33.control has them): the boss music cues and ff33's MCP screenshot hold. Delta Attack's
+// joint attribution reads the attacker's parsed command id (Chr+0xF5C) at MsSubHP time. The game-over edge is read
+// from game memory (g_BtlEndForced, g_AtelBattleEndStatus bit 9, g_BtlEndGameOver) so a wipe ends the bar
 // immediately without ending early on a scripted loss.
 
 using System.Runtime.CompilerServices;
@@ -134,7 +134,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
             // AfterDamageProcess's attacker, still this hit's while MsSubHP runs (the target's own slot after poison)
             int who = ((byte*)chr)[CHR_LAST_ATTACKER];
             if (who != chr_id && who < BTL_ACTOR_COUNT && chrs[who].in_battle != 0) {
-                feed.on_party_damage(now_ms, amount, who);
+                feed.on_party_damage(now_ms, amount, who, parsed_command(chrs + who));
             }
         }
         catch (Exception e) {
