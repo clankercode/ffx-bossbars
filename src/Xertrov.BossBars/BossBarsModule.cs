@@ -15,9 +15,9 @@
 // bars show what the game shows to the player plus HP numbers; there is no readout.
 //
 // Not in the standalone (ff33.control has them): the boss music cues, the screenshot fade, and Delta Attack's joint
-// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker). There is no
-// game-over edge either (Fahrenheit alpha12 has no game-over event): after a wipe the bar ends when g_BtlStatus
-// returns to 0, or at the load / return to title that follows.
+// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker). The game-over
+// edge is read from game memory (g_BtlEndForced, g_AtelBattleEndStatus bit 9, g_BtlEndGameOver) so a wipe ends the bar
+// immediately without ending early on a scripted loss.
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -44,6 +44,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private volatile bool _save_menu;
     private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
     private int _last_state = -1;        // g_BtlStatus at the last edge pass
+    private bool _last_game_over;        // GameOverRule.decided at the last edge pass
     private readonly HashSet<string> _decode_failures_logged = [];
 
     // MsSubHP 0x38E230: Fahrenheit's own declaration (FhCall.MsSubHP, cdecl; args 3/6/7 = amount, flags, style)
@@ -102,13 +103,15 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         _feed.tick_pre();   // catches and logs its own errors
     }
 
-    /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0: the end)
-    ///     and a load or the title since the last pass (a drop, first).</summary>
+    /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0 or game
+    ///     over decided: the end) and a load or the title since the last pass (a drop, first).</summary>
     void IBarFeedHost.drain_edges(BarFeed feed) {
         bool drop = Interlocked.Exchange(ref _drop_pending, 0) != 0;
         int bs = battle_state();
-        BattleEdge e = BattleEdges.step(_last_state, bs, drop);
+        bool go = GameOverRule.decided(game_over_facts(bs));
+        BattleEdge e = BattleEdges.step(_last_state, bs, drop, _last_game_over, go);
         _last_state = bs;
+        _last_game_over = go;
         // order matters: a drop clears the old battle before a new one can start on the same pass
         if (e.drop) { feed.drop(); }
         if (e.start) { feed.battle_start(battle_scene_now() ?? 0); }

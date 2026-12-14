@@ -53,6 +53,57 @@ public class BattleEdgesTests {
     }
 
     [Fact]
+    public void game_over_ends_the_battle_at_the_wipe_edge_once() {
+        (int bs, bool go)[] frames = [
+            (0, false), (1, false), (2, false),
+            (0x17, false),
+            (0x18, true),   // wipe decided: end fires here
+            (0x19, true),   // still game over: no second end
+            (0x1e, true),   // game-over screen waiting for confirm
+            (0, false),     // battle closes after confirm: already ended
+        ];
+        int last = -1, starts = 0, ends = 0, ended_at = -1;
+        bool last_go = false;
+        for (int i = 0; i < frames.Length; i++) {
+            var (bs, go) = frames[i];
+            BattleEdge e = BattleEdges.step(last, bs, drop: false, last_go, go);
+            if (e.start) { starts++; }
+            if (e.end) { ends++; ended_at = i; }
+            last = bs;
+            last_go = go;
+        }
+        Assert.Equal((1, 1, 4), (starts, ends, ended_at));
+    }
+
+    [Fact]
+    public void scripted_loss_ends_only_when_the_battle_closes() {
+        GameOverFacts[] frames = [
+            new(0, 0, 0x10001, 0),
+            new(1, 0, 0x201, 0),
+            new(0x18, 1, 0x201, 0),   // scripted loss: bit 9 set -> not a game over
+            new(0x1b, 1, 0x201, 0),
+            new(0, 1, 0x10001, 0),    // battle closes -> normal end
+        ];
+        int last = -1, ended_at = -1;
+        bool last_go = false;
+        for (int i = 0; i < frames.Length; i++) {
+            bool go = GameOverRule.decided(frames[i]);
+            BattleEdge e = BattleEdges.step(last, frames[i].battle_state, drop: false, last_go, go);
+            if (e.end) { ended_at = i; }
+            last = frames[i].battle_state;
+            last_go = go;
+        }
+        Assert.Equal(4, ended_at);
+    }
+
+    [Fact]
+    public void the_first_pass_mid_game_over_makes_no_edge() {
+        BattleEdge e = BattleEdges.step(-1, 0x1e, drop: false, last_game_over: false, game_over: true);
+        Assert.False(e.start);
+        Assert.False(e.end);
+    }
+
+    [Fact]
     public void the_module_drops_before_it_starts() {
         // the module acts on the edge in this order, so a load straight into a battle clears the old one first
         string c = File.ReadAllText(Path.Combine(Repo.Src, "BossBarsModule.cs"));
@@ -63,5 +114,6 @@ public class BattleEdgesTests {
         int end = c.IndexOf("if (e.end)", body, StringComparison.Ordinal);
         Assert.True(drop > 0 && drop < start && start < end, "drain_edges must act drop, then start, then end");
         Assert.Contains("BattleEdges.step(", c[body..start]);
+        Assert.Contains("GameOverRule.decided(", c[body..start]);
     }
 }
