@@ -11,7 +11,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Boss Bars">
   <meta property="og:title" content="Boss Bars — epic boss HP bars &amp; enemy plates for FINAL FANTASY X">
-  <meta property="og:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, form gems, Overdrive gauges, helper plates, kill floats and fiend HP plates.">
+  <meta property="og:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, phase indicators, Overdrive gauges, helper plates, kill floats and fiend HP plates.">
   <meta property="og:url" content="https://bossbars.ffx.xk.io/">
   <meta property="og:image" content="https://bossbars.ffx.xk.io/img/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Boss Bars for FINAL FANTASY X HD Remaster: Yojimbo's boss HP bar with title, HP numbers and Overdrive gauge live in-game.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Boss Bars — epic boss HP bars &amp; enemy plates for FINAL FANTASY X">
-  <meta name="twitter:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, form gems, Overdrive gauges, helper plates and fiend HP plates.">
+  <meta name="twitter:description" content="A display-only Fahrenheit mod for FINAL FANTASY X HD Remaster: boss title bars, phase indicators, Overdrive gauges, helper plates and fiend HP plates.">
   <meta name="twitter:image" content="https://bossbars.ffx.xk.io/img/og-image.png">
   <meta name="twitter:image:alt" content="Boss Bars for FINAL FANTASY X HD Remaster: Yojimbo's boss HP bar live in-game.">
   <link rel="preload" as="image" type="image/webp" href="img/hero.webp" fetchpriority="high">
@@ -56,13 +56,13 @@
       <div class="hero-copy wrap">
         <p class="kicker">xertrov.bossbars · Fahrenheit mod · Display only</p>
         <h1 id="hero-title">Boss Bars<br>for Spira.</h1>
-        <p class="lead">An epic boss HP bar with epithets, form gems, Overdrive gauges and helper plates — plus crisp health plates above ordinary enemies. Reads game memory and draws only; never alters gameplay or saves.</p>
+        <p class="lead">An epic boss HP bar with epithets, phase indicators, Overdrive gauges and helper plates — plus crisp health plates above ordinary enemies. Reads game memory and draws only; never alters gameplay or saves.</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/clankercode/ffx-bossbars/releases/latest">Download latest <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="https://github.com/clankercode/ffx-bossbars">View on GitHub <span aria-hidden="true">↗</span></a>
           <a class="text-action" href="#gallery">See screenshots <span aria-hidden="true">↓</span></a>
         </div>
-        <p class="meta-strip">Steam build 25501027 · Fahrenheit 1.0.0-alpha12 · FFX only (not X-2) · Standalone or alongside ff33</p>
+        <p class="meta-strip">Steam build 25501027 · Fahrenheit 1.0.0-alpha12 · FFX only (not X-2)</p>
       </div>
     </section>
 
@@ -71,7 +71,7 @@
         <header class="section-head">
           <p class="kicker">01 / What it shows</p>
           <h2 id="shows-title">Forged for every fight.</h2>
-          <p class="lead">Originally built for ff33 and packaged as a standalone Fahrenheit mod. Every bar scales cleanly across resolutions and stays out of the way of battle menus.</p>
+          <p class="lead">A standalone Fahrenheit mod. Every bar scales cleanly across resolutions and stays out of the way of battle menus.</p>
         </header>
 
         <figure class="anatomy">
@@ -93,7 +93,7 @@
           </li>
           <li class="card card-crimson">
             <h3>Phases &amp; final form</h3>
-            <p>Multi-form bosses display form gems marking spent, active and sealed phases. When the last form begins, the bar shifts to a crimson treatment with a <strong>FINAL FORM</strong> watermark and crimson accents.</p>
+            <p>Multi-form bosses display phase indicators marking spent, active and sealed phases. When the last form begins, the bar shifts to a crimson treatment with a <strong>FINAL FORM</strong> watermark and crimson accents.</p>
           </li>
           <li class="card">
             <h3>Boss Overdrive gauge</h3>
@@ -131,17 +131,17 @@
               </picture>
               <figcaption>
                 <strong>Yunalesca · Form 1/3</strong>
-                <span>Ember damage chip with sparks after a 9,000 HP hit, three form gems</span>
+                <span>Ember damage chip with sparks after a 9,000 HP hit, three phase indicators</span>
               </figcaption>
             </figure>
 
             <figure class="slide" role="group" aria-roledescription="slide" aria-label="2 of 6">
               <picture data-zoom="yunalesca-final">
-                <img src="img/yunalesca-final.webp" width="1408" height="792" loading="lazy" decoding="async" alt="Yunalesca final form 3 of 3 in-game: MOTHER OF THE ETERNAL CALM YUNALESCA with crimson FINAL FORM watermark, crimson bar fill at 50,001 / 60,000, and third form gem lit crimson.">
+                <img src="img/yunalesca-final.webp" width="1408" height="792" loading="lazy" decoding="async" alt="Yunalesca final form 3 of 3 in-game: MOTHER OF THE ETERNAL CALM YUNALESCA with crimson FINAL FORM watermark, crimson bar fill at 50,001 / 60,000, and third phase indicator lit crimson.">
               </picture>
               <figcaption>
                 <strong>Yunalesca · Final Form 3/3</strong>
-                <span>Crimson final-form rules, lit third gem and FINAL FORM watermark</span>
+                <span>Crimson final-form rules, lit third phase indicator and FINAL FORM watermark</span>
               </figcaption>
             </figure>
 
@@ -219,6 +219,7 @@
           </li>
         </ol>
 
+        <!-- ff33.control is not public yet: restore this callout when it is.
         <aside class="callout" aria-labelledby="ff33-title">
           <div class="callout-badge">Works with ff33</div>
           <div>
@@ -226,6 +227,7 @@
             <p>If you also run <code>ff33.control</code>, it compiles the same bar code and draws the bars itself. <code>xertrov.bossbars</code> detects <code>ff33.control</code> during init — before installing any hook or subscription — and stays off so you never see duplicate bars. While <code>ff33.control</code> is loaded, the F7 <strong>Boss bars</strong> page notes in its title that its settings do nothing there; use <code>ff33.control</code>'s own OSD settings page instead.</p>
           </div>
         </aside>
+        -->
       </div>
     </section>
 
@@ -234,7 +236,7 @@
         <header class="section-head">
           <p class="kicker">04 / Settings</p>
           <h2 id="settings-title">Configure on the F7 page.</h2>
-          <p class="lead">Press <strong>F7</strong> during play and open <strong>Boss bars</strong>. Setting IDs use the <code>hpbars.*</code> namespace shared with ff33.</p>
+          <p class="lead">Press <strong>F7</strong> during play and open <strong>Boss bars</strong>. Setting IDs use the <code>hpbars.*</code> namespace.</p>
         </header>
 
         <div class="table-wrap">
@@ -287,7 +289,7 @@
           <h2 id="notes-title">Honest limits.</h2>
           <ul class="notes-list">
             <li><strong>No game-over edge.</strong> Fahrenheit 1.0.0-alpha12 does not expose a game-over event. After a wipe, the boss bar clears when the battle closes, or on the reload or return to title that follows.</li>
-            <li><strong>Standalone vs. ff33 extras.</strong> Boss music cues, screenshot fade, and Delta Attack joint threat attribution live in <code>ff33.control</code>; in standalone mode each hit in a co-boss fight still scores its attacker normally.</li>
+            <!-- ff33.control is not public yet: <li><strong>Standalone vs. ff33 extras.</strong> Boss music cues, screenshot fade, and Delta Attack joint threat attribution live in <code>ff33.control</code>; in standalone mode each hit in a co-boss fight still scores its attacker normally.</li> -->
             <li><strong>Build &amp; game scope.</strong> Supports FINAL FANTASY X HD Remaster on Steam build <code>25501027</code> only; other builds and FFX-2 are not supported.</li>
             <li><strong>Fair play &amp; display only.</strong> The mod never writes game memory, never calls game functions, and sends nothing to external programs. Because it shows enemy HP without Scan or Sensor, treat it as a viewer overlay.</li>
           </ul>
