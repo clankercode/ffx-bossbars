@@ -10,6 +10,9 @@
 - Visible-area screen-edge measurement (`BarViewport`, shared with `ff33.control`): measures backbuffer, client rect
   and the on-screen part of the window without reflection so bars and fiend plates stay inside the visible area when
   a window is partly off screen or stretched.
+- Public timed-hide export on `BossBarsModule` (`hide(ms)` returning a token, `release(token)`), reachable via
+  `FhModuleHandle<BossBarsModule>`: fades out/in over 250 ms, clamped to 15 s (no indefinite hide), honoured by the
+  boss bar, fiend plates and native Overdrive suppression.
 
 ## [0.1.0] - 2026-12-14
 

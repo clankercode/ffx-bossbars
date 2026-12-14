@@ -54,6 +54,28 @@ stays off, so you never see two. While `ff33.control` is loaded, the settings on
 The bars are for watching a fight. They show HP that the game does not show the player without Scan or Sensor, so
 think of them as a viewer overlay. The mod gives nothing to any other program.
 
+## For other mods
+
+Other Fahrenheit mods (for example, a screenshot or photo-mode mod) can temporarily hide the boss bar, fiend plates
+and native Overdrive suppression through `FhModuleHandle<BossBarsModule>`:
+
+```csharp
+// Add a compile-only reference to xertrov.bossbars.dll (<Private>false</Private>)
+// and list xertrov.bossbars above your mod in mods/loadorder.
+var handle = new FhModuleHandle<Xertrov.BossBars.BossBarsModule>(this);
+if (handle.try_get_module(out var bars)) {
+    long token = bars.hide(3000);   // fades out over 250 ms; auto-expires after 3 s (max 15 s)
+    // ... capture clean frame once faded ...
+    bars.release(token);            // fades back in over 250 ms
+}
+```
+
+- `hide(double ms)` returns a hold token and fades the bars out over 250 ms (`OsdAlpha.FADE_MS`). Holds are clamped to
+  `0..15 000` ms (`OsdAlpha.MAX_HOLD_MS`) and expire on their own, so no call can hide the bars permanently (indefinite
+  hiding stays the `hpbars.enabled` setting). Overlapping holds stay hidden until every hold is released or expires.
+- `release(long token)` ends that hold early and starts the 250 ms fade back in once no other hold is active. Both
+  methods are thread-safe.
+
 ## Build
 
 ```sh
