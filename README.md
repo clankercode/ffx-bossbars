@@ -108,7 +108,7 @@ private void release_boss_bars(long token) {
 ```sh
 dotnet build Xertrov.BossBars.slnx -c Release -warnaserror   # -> artifacts/deploy/rel/mods/xertrov.bossbars/
 dotnet test tests/Xertrov.BossBars.Tests -c Release
-scripts/package.sh 0.1.0                                      # -> artifacts/package/xertrov.bossbars-0.1.0.zip
+scripts/package.sh 0.2.0                                      # -> artifacts/package/xertrov.bossbars-0.2.0.zip
 ```
 
 ## License

@@ -1,15 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-14
+
+Needs Fahrenheit 1.0.0-alpha12 and FINAL FANTASY X HD Remaster (Steam build 25501027).
 
 - Game-over edge by memory read (`g_BtlEndForced`, `g_AtelBattleEndStatus` bit 9, `g_BtlEndGameOver`): after a party
   wipe the boss bar fades out right at the game-over decision instead of waiting for the battle to close, while
   scripted losses (bit 9 set) do not count as a game over.
 - Delta Attack joint threat attribution in standalone mode: reads the acting enemy's parsed command ID (`Chr+0xF5C`)
-  when a hit lands in `MsSubHP` so Delta Attack damage splits across all living co-bosses.
-- Visible-area screen-edge measurement (`BarViewport`, shared with `ff33.control`): measures backbuffer, client rect
-  and the on-screen part of the window without reflection so bars and fiend plates stay inside the visible area when
-  a window is partly off screen or stretched.
+  when a hit lands in `MsSubHP` so Delta Attack damage splits across all living co-bosses (as ff33.control does).
+  Not yet seen live in a Magus Sisters fight.
+- Visible-area screen-edge measurement (`BarViewport`, shared with `ff33.control`): measures the backbuffer, the
+  client rect and the on-screen part of the window, so bars and fiend plates stay inside the visible area when a
+  window is partly off screen or the backbuffer differs from the window. Checked live at 1080p borderless; the
+  off-screen case is covered by unit tests only.
 - Public timed-hide export on `BossBarsModule` (`hide(ms)` returning a token, `release(token)`), reachable via
   `FhModuleHandle<BossBarsModule>`: fades out/in over 250 ms, clamped to 15 s (no indefinite hide), honoured by the
   boss bar, fiend plates and native Overdrive suppression.
