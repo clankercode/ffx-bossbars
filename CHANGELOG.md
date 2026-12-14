@@ -7,6 +7,9 @@
   scripted losses (bit 9 set) do not count as a game over.
 - Delta Attack joint threat attribution in standalone mode: reads the acting enemy's parsed command ID (`Chr+0xF5C`)
   when a hit lands in `MsSubHP` so Delta Attack damage splits across all living co-bosses.
+- Visible-area screen-edge measurement (`BarViewport`, shared with `ff33.control`): measures backbuffer, client rect
+  and the on-screen part of the window without reflection so bars and fiend plates stay inside the visible area when
+  a window is partly off screen or stretched.
 
 ## [0.1.0] - 2026-12-14
 

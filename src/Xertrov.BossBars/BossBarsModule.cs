@@ -148,7 +148,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         r.begin_frame();
         try {
             if (_save_menu) { r.clear_native_od_present(); return; }
-            Vector2 disp = display();
+            Vector2 disp = BarViewport.size();
             if (disp.X <= 0 || disp.Y <= 0) { r.clear_native_od_present(); return; }
             double now = now_ms;
             ImDrawListPtr dl = ImGui.GetBackgroundDrawList();
@@ -164,14 +164,6 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         }
     }
 
-    /// <summary>The area the bars lay out on: ImGui's display size, cut to the backbuffer when that is smaller.</summary>
-    private Vector2 display() {
-        OsdViewport v = OsdViewports.of(viewport);
-        if (v.w > 0 && v.h > 0) { return new Vector2(v.w, v.h); }
-        Vector2 d = ImGui.GetIO().DisplaySize;
-        return d;
-    }
-
     // ---- IBarRenderHost / IBarFeedHost ----
     public double now_ms => _clock.Elapsed.TotalMilliseconds;
     public float alpha => 1f;
@@ -180,12 +172,5 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     public (nint device, nint context, nint swapchain) d3d() => BarGame.d3d();
     public BarRenderer? renderer => _renderer;
     public bool save_menu_open => _save_menu;
-
-    public OsdViewportInput viewport {
-        get {
-            Vector2 d = ImGui.GetIO().DisplaySize;
-            (int bw, int bh) = back_buffer();
-            return new OsdViewportInput(d.X, d.Y, bw, bh, 0, 0, 0, 0);
-        }
-    }
+    public OsdViewportInput viewport => BarViewport.measured;
 }
