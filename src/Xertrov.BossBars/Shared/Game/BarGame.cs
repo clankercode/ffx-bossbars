@@ -23,9 +23,9 @@ public static unsafe class BarGame {
 
     public const nint OFF_NO_OVERKILL = 0xD2A914;              // g_BtlNoOverkill (VA 0x0112A914)
     public const nint OFF_BTL_STATUS = 0xD2A8E0;               // g_BtlStatus i8: not 0 in battle
-    public const nint OFF_BTL_END_FORCED = 0xD2C9F1;           // g_BtlEndForced u8: the kept end status (valid from 0x18)
-    public const nint OFF_BTL_END_GAME_OVER = 0xD2C9F4;        // g_BtlEndGameOver u8: 1 on the game-over path
-    public const nint OFF_ATEL_BTL_END_ST = 0xF26B48;          // g_AtelBattleEndStatus +0 u32: bit 9 = loss allowed
+    public const nint OFF_BTL_END_FORCED = GameOverRule.OFF_BTL_END_FORCED;
+    public const nint OFF_BTL_END_GAME_OVER = GameOverRule.OFF_BTL_END_GAME_OVER;
+    public const nint OFF_ATEL_BTL_END_ST = GameOverRule.OFF_ATEL_BTL_END_ST;
     public const nint OFF_BTL_SCENE_FIELD = 0xD2A9F0;          // ptr -> i16 battle field id (MsGetBattleScene)
     public const nint OFF_BTL_SCENE_GROUP = 0xD2A9FC;          // ptr -> u8 formation (MsGetBattleScene)
     public const nint OFF_BTL_HELP_OPEN = 0x0133c93c - 0x400000;   // u8 g_BtlHelpWinOpen
@@ -51,9 +51,9 @@ public static unsafe class BarGame {
     /// <summary>The raw bytes the game-over decision reads on the game thread (research/ffx/2026-11-23-game-over.md).</summary>
     public static GameOverFacts game_over_facts(int bs) => new(
         battle_state:    bs,
-        end_forced:      FhUtil.get_at<byte>(OFF_BTL_END_FORCED),
-        atel_end_status: FhUtil.get_at<uint>(OFF_ATEL_BTL_END_ST),
-        end_game_over:   FhUtil.get_at<byte>(OFF_BTL_END_GAME_OVER));
+        end_forced:      FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_FORCED),
+        atel_end_status: FhUtil.get_at<uint>(GameOverRule.OFF_ATEL_BTL_END_ST),
+        end_game_over:   FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_GAME_OVER));
 
     /// <summary>MsGetBattleScene 0x00782970: (u8)*g_BtlSceneGroup + (i16)*g_BtlSceneField &lt;&lt; 16 while g_BtlStatus is
     ///     set, else null. Guarded reads, any thread.</summary>

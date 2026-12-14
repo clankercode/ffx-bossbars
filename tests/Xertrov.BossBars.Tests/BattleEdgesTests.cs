@@ -113,7 +113,8 @@ public class BattleEdgesTests {
         int start = c.IndexOf("if (e.start)", body, StringComparison.Ordinal);
         int end = c.IndexOf("if (e.end)", body, StringComparison.Ordinal);
         Assert.True(drop > 0 && drop < start && start < end, "drain_edges must act drop, then start, then end");
-        Assert.Contains("BattleEdges.step(", c[body..start]);
-        Assert.Contains("GameOverRule.decided(", c[body..start]);
+        Assert.Contains("GameOverRule.decided(game_over_facts(bs))", c[body..start]);
+        Assert.Contains("BattleEdges.step(_last_state, bs, drop, _last_game_over, go)", c[body..start]);
+        Assert.Contains("_last_game_over = go;", c[body..start]);
     }
 }

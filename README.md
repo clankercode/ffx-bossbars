@@ -57,24 +57,51 @@ think of them as a viewer overlay. The mod gives nothing to any other program.
 ## For other mods
 
 Other Fahrenheit mods (for example, a screenshot or photo-mode mod) can temporarily hide the boss bar, fiend plates
-and native Overdrive suppression through `FhModuleHandle<BossBarsModule>`:
+and native Overdrive suppression through `FhModuleHandle<BossBarsModule>`. Reference `xertrov.bossbars.dll`
+compile-only (`<Private>false</Private>` and `<ExcludeAssets>runtime;native</ExcludeAssets>`) and list
+`xertrov.bossbars` above your mod in `mods/loadorder`.
+
+Keep every reference to `BossBarsModule` inside a `[MethodImpl(MethodImplOptions.NoInlining)]` helper called only
+after checking by mod ID; otherwise the CLR throws `FileNotFoundException` at JIT time when `xertrov.bossbars.dll` is
+not installed:
 
 ```csharp
-// Add a compile-only reference to xertrov.bossbars.dll (<Private>false</Private>)
-// and list xertrov.bossbars above your mod in mods/loadorder.
-var handle = new FhModuleHandle<Xertrov.BossBars.BossBarsModule>(this);
-if (handle.try_get_module(out var bars)) {
-    long token = bars.hide(3000);   // fades out over 250 ms; auto-expires after 3 s (max 15 s)
-    // ... capture clean frame once faded ...
-    bars.release(token);            // fades back in over 250 ms
+using System.Linq;
+using System.Runtime.CompilerServices;
+
+// Outer method names no bossbars type, so your mod still runs when xertrov.bossbars is absent.
+private long try_hide_boss_bars(double ms) {
+    if (!FhApi.Mods.get_mods().Any(m => m.Manifest.Id == "xertrov.bossbars")) { return 0; }
+    return hide_boss_bars(ms);
+}
+
+private void try_release_boss_bars(long token) {
+    if (token == 0 || !FhApi.Mods.get_mods().Any(m => m.Manifest.Id == "xertrov.bossbars")) { return; }
+    release_boss_bars(token);
+}
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+private long hide_boss_bars(double ms) =>
+    new FhModuleHandle<Xertrov.BossBars.BossBarsModule>(this).try_get_module(out var bars)
+        ? bars.hide(ms) : 0;   // fades out over 250 ms; auto-expires after ms (max 15 000 ms)
+
+[MethodImpl(MethodImplOptions.NoInlining)]
+private void release_boss_bars(long token) {
+    if (new FhModuleHandle<Xertrov.BossBars.BossBarsModule>(this).try_get_module(out var bars)) {
+        bars.release(token);   // fades back in over 250 ms
+    }
 }
 ```
 
-- `hide(double ms)` returns a hold token and fades the bars out over 250 ms (`OsdAlpha.FADE_MS`). Holds are clamped to
-  `0..15 000` ms (`OsdAlpha.MAX_HOLD_MS`) and expire on their own, so no call can hide the bars permanently (indefinite
-  hiding stays the `hpbars.enabled` setting). Overlapping holds stay hidden until every hold is released or expires.
+- `hide(double ms)` returns a hold token and fades the bars out over 250 ms (`OsdAlpha.FADE_MS`). Wait the 250 ms fade
+  plus 2 presented frames before capturing so the frame on screen is completely clear.
+- Holds are clamped to `0..15 000` ms (`OsdAlpha.MAX_HOLD_MS`) and expire on their own, so no call can hide the bars
+  permanently (indefinite hiding stays the `hpbars.enabled` setting). Overlapping holds stay hidden until every hold is
+  released or expires.
 - `release(long token)` ends that hold early and starts the 250 ms fade back in once no other hold is active. Both
   methods are thread-safe.
+- While `ff33.control` is loaded, `xertrov.bossbars` stands down and this export does nothing (`ff33.control` draws the
+  bars itself and has its own screenshot fade).
 
 ## Build
 

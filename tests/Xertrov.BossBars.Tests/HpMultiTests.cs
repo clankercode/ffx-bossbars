@@ -305,6 +305,14 @@ public class HpMultiTests {
         }
     }
 
+    [Fact]
+    public void standalone_damage_hook_passes_parsed_command_of_attacker() {
+        string c = File.ReadAllText(Path.Combine(Repo.Src, "BossBarsModule.cs"));
+        int hook = c.IndexOf("private void h_sub_hp(", StringComparison.Ordinal);
+        Assert.True(hook > 0);
+        Assert.Contains("feed.on_party_damage(now_ms, amount, who, parsed_command(chrs + who))", c[hook..]);
+    }
+
     // ---- lane bossodbar2 (multiboss review r2) ----
 
     [Fact]

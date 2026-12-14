@@ -17,6 +17,13 @@ public readonly record struct GameOverFacts(
     int  end_game_over);    // g_BtlEndGameOver: 1 once state 0x18 chose the game-over path
 
 public static partial class GameOverRule {
+    /// <summary>g_BtlEndForced (VA 0x0112C9F1, u8): the kept end status, valid from state 0x18.</summary>
+    public const nint OFF_BTL_END_FORCED = 0xD2C9F1;
+    /// <summary>g_BtlEndGameOver (VA 0x0112C9F4, u8): 1 once state 0x18 chose the game-over path.</summary>
+    public const nint OFF_BTL_END_GAME_OVER = 0xD2C9F4;
+    /// <summary>g_AtelBattleEndStatus +0 (VA 0x01326B48, u32): bit 9 (0x200) set = this battle may be lost.</summary>
+    public const nint OFF_ATEL_BTL_END_ST = 0xF26B48;
+
     /// <summary>The first battle-end state at which g_BtlEndForced holds the end status.</summary>
     public const int STATE_END_KEPT = 0x18;
     /// <summary>The last state of the end machine (the battle is freed after it).</summary>

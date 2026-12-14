@@ -135,8 +135,10 @@ public sealed unsafe partial class BarFeed {
     }
 
     // ---- lane multiboss: the R7 score (shown damage each co-boss dealt the party) ----
-    // From the host's damage numbers with the attacker read at hook time (Chr+0xDED) and action_used's command id for
-    // Delta Attack (HpJoint): its hits are split over the living co-bosses. Visual only: the score feeds the bar.
+    // From the host's damage numbers with the attacker read at hook time (Chr+0xDED) and Delta Attack's command id
+    // (HpJoint): either action_used's command id (ff33.control) or a host without action events passing the hit-time
+    // command id via on_party_damage's cmd (read by the standalone from Chr+0xF5C). Its hits are split over the
+    // living co-bosses. Visual only: the score feeds the bar.
     private readonly HpThreatFeed _hpbars_threat = new();
 
     // fix1: the overkill counter Chr+0xF60 (MsCalcCommand resets it to the threshold per command; AfterDamageProcess

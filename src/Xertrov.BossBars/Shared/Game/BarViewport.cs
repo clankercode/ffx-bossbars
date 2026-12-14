@@ -91,9 +91,10 @@ public static unsafe class BarViewport {
         return new OsdViewportInput(dw, dh, bw, bh, cw, ch, vw, vh, vx, vy);
     }
 
-    /// <summary>Fallback when DXGI_SWAP_CHAIN_DESC.OutputWindow is not yet known: the process's largest visible
-    ///     top-level window, else the PhyreFrameworkClass window.</summary>
-    private static nint game_window() {
+    /// <summary>The game's main window: the process's largest visible top-level window, else the PhyreFrameworkClass
+    ///     window, else 0. Used as a fallback when DXGI_SWAP_CHAIN_DESC.OutputWindow is not yet known, and by ff33's
+    ///     ShotWindow.</summary>
+    public static nint game_window() {
         uint us = (uint)Environment.ProcessId;
         nint best = 0;
         int best_area = 0;

@@ -17,7 +17,7 @@ public static class BattleEdges {
     public static BattleEdge step(int last, int now, bool drop, bool last_game_over = false, bool game_over = false) {
         bool first = last < 0;
         bool start = !first && last == 0 && now != 0;
-        bool end = !first && ((!last_game_over && game_over) || (!last_game_over && last != 0 && now == 0));
+        bool end = !first && !last_game_over && (game_over || (last != 0 && now == 0));
         return new BattleEdge(drop, start, end);
     }
 }

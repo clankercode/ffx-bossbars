@@ -68,4 +68,17 @@ public class GameOverTests {
         Assert.False(GameOverRule.decided(F(0x22, end: 1, go: 0)));
         Assert.False(GameOverRule.scripted_loss(F(0x22, end: 1, st: GameOverRule.STATUS_LOSS_ALLOWED)));
     }
+
+    [Fact]
+    public void offsets_match_ffx_virtual_addresses_and_bar_game_reads_exact_widths() {
+        // VAs from ff33 research/ffx/2026-11-23-game-over.md (FFX.exe image base 0x400000)
+        Assert.Equal((nint)(0x0112C9F1 - 0x400000), GameOverRule.OFF_BTL_END_FORCED);
+        Assert.Equal((nint)(0x0112C9F4 - 0x400000), GameOverRule.OFF_BTL_END_GAME_OVER);
+        Assert.Equal((nint)(0x01326B48 - 0x400000), GameOverRule.OFF_ATEL_BTL_END_ST);
+
+        string game = File.ReadAllText(Path.Combine(Repo.Shared, "Game", "BarGame.cs"));
+        Assert.Contains("FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_FORCED)", game);
+        Assert.Contains("FhUtil.get_at<uint>(GameOverRule.OFF_ATEL_BTL_END_ST)", game);
+        Assert.Contains("FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_GAME_OVER)", game);
+    }
 }

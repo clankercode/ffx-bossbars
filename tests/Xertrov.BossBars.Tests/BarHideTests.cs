@@ -163,8 +163,14 @@ public class BarHideTests {
     public void readme_documents_the_hide_export_for_other_mods() {
         string readme = File.ReadAllText(Path.Combine(Repo.Root, "README.md"));
         Assert.Contains("## For other mods", readme);
+        Assert.Contains("FhApi.Mods.get_mods()", readme);
+        Assert.Contains("\"xertrov.bossbars\"", readme);
+        Assert.Contains("MethodImplOptions.NoInlining", readme);
         Assert.Contains("FhModuleHandle<", readme);
         Assert.Contains(".hide(", readme);
         Assert.Contains(".release(", readme);
+        Assert.Contains("15 000", readme);
+        Assert.Contains("2 presented frames", readme);
+        Assert.Contains("ff33.control", readme);
     }
 }
