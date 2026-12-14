@@ -1,6 +1,6 @@
 # Boss Bars (`xertrov.bossbars`)
 
-**[Project page & screenshots](https://clankercode.github.io/ffx-bossbars/)** · **[Latest release](https://github.com/clankercode/ffx-bossbars/releases/latest)**
+**[Project page & screenshots](https://bossbars.ffx.xk.io/)** · **[Latest release](https://github.com/clankercode/ffx-bossbars/releases/latest)**
 
 Boss Bars is a mod for **FINAL FANTASY X HD Remaster** (Steam) that gives every boss fight a proper boss HP bar and
 puts small health plates over ordinary enemies. It runs on the [Fahrenheit](https://github.com/fahrenheit-crew/fahrenheit)
