@@ -16,12 +16,16 @@ public static unsafe class BarGame {
     public const int CHR_TARGET_X = 0xF3C, CHR_COUNTER_Y = 0xF40, FIEND_HEAD_X = 0xF44, CHR_NUMBER_Y = 0xF48;
     public const int CHR_OVERKILL = 0xF5F;                     // u8: the game's own overkill flag
     public const int CHR_OVERKILL_HP = 0xF60;                  // i32: the overkill threshold counter
+    public const int CHR_PARSED_CMD = 0xF5C;                   // u16: MsParseCommand / MsCalcCommand's resolved command id
     public const int CHR_LAST_ATTACKER = 0xDED;                // u8: AfterDamageProcess's attacker (target's own slot after poison)
     public const int CHR_OD_PRESENT = 0x15, CHR_OD_SCALE = 0x40;   // MsGetChrLimitBarFlag (0x00795250) inputs
     public const uint SUB_HP_STYLE_POISON = 0x82;               // MsPoisonProcess's MsSubHP style: no attacker
 
     public const nint OFF_NO_OVERKILL = 0xD2A914;              // g_BtlNoOverkill (VA 0x0112A914)
     public const nint OFF_BTL_STATUS = 0xD2A8E0;               // g_BtlStatus i8: not 0 in battle
+    public const nint OFF_BTL_END_FORCED = GameOverRule.OFF_BTL_END_FORCED;
+    public const nint OFF_BTL_END_GAME_OVER = GameOverRule.OFF_BTL_END_GAME_OVER;
+    public const nint OFF_ATEL_BTL_END_ST = GameOverRule.OFF_ATEL_BTL_END_ST;
     public const nint OFF_BTL_SCENE_FIELD = 0xD2A9F0;          // ptr -> i16 battle field id (MsGetBattleScene)
     public const nint OFF_BTL_SCENE_GROUP = 0xD2A9FC;          // ptr -> u8 formation (MsGetBattleScene)
     public const nint OFF_BTL_HELP_OPEN = 0x0133c93c - 0x400000;   // u8 g_BtlHelpWinOpen
@@ -43,6 +47,13 @@ public static unsafe class BarGame {
 
     /// <summary>g_BtlStatus through Fahrenheit's battle struct (0 outside a battle, 1/2 while it runs).</summary>
     public static int battle_state() => Globals.Battle.btl->battle_state;
+
+    /// <summary>The raw bytes the game-over decision reads on the game thread (research/ffx/2026-11-23-game-over.md).</summary>
+    public static GameOverFacts game_over_facts(int bs) => new(
+        battle_state:    bs,
+        end_forced:      FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_FORCED),
+        atel_end_status: FhUtil.get_at<uint>(GameOverRule.OFF_ATEL_BTL_END_ST),
+        end_game_over:   FhUtil.get_at<byte>(GameOverRule.OFF_BTL_END_GAME_OVER));
 
     /// <summary>MsGetBattleScene 0x00782970: (u8)*g_BtlSceneGroup + (i16)*g_BtlSceneField &lt;&lt; 16 while g_BtlStatus is
     ///     set, else null. Guarded reads, any thread.</summary>
@@ -70,6 +81,12 @@ public static unsafe class BarGame {
     public static bool overkill_flagged(Chr* c) {
         var g = new BarMem();
         return g.readable((nint)c + CHR_OVERKILL, 1) && g.u8((nint)c + CHR_OVERKILL) != 0;
+    }
+
+    /// <summary>The command id MsParseCommand / MsCalcCommand stored on the acting actor (Chr+0xF5C), or -1 if unreadable.</summary>
+    public static int parsed_command(Chr* c) {
+        var g = new BarMem();
+        return g.readable((nint)c + CHR_PARSED_CMD, 2) ? g.u16((nint)c + CHR_PARSED_CMD) : -1;
     }
 
     /// <summary>FFX's battle HELP band is drawn (open, the config's help bit on, no auto battle). Callers gate on

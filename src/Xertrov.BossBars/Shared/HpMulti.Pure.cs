@@ -113,7 +113,7 @@ public sealed class HpThreatFeed {
             case "action_used": _joint_until = HpJoint.is_joint(cmd) ? now + JOINT_SAFETY_MS : double.NegativeInfinity; break;
             case "battle_start": case "turn_start": _joint_until = double.NegativeInfinity; break;
             case "damage" when side == "party" && amount > 0 && attacker is >= 20 and <= 27:
-                return (attacker, amount, now < _joint_until);
+                return (attacker, amount, now < _joint_until || HpJoint.is_joint(cmd));
         }
         return null;
     }

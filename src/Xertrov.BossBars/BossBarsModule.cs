@@ -11,13 +11,14 @@
 //                  first) for the shown damage numbers: an enemy's feeds the kill float, a party member's scores the
 //                  co-boss that dealt it. PostLoadGame / PostReturnToTitle drop the bar; the save menu hides it.
 //   render thread  render_imgui: the boss bar, then the fiend plates, on ImGui's background list.
-// Display only: it never writes game memory, never calls a game function, and hands nothing to any other mod. The
-// bars show what the game shows to the player plus HP numbers; there is no readout.
+// Display only: it never writes game memory, never calls a game function, and hands no game data or readout to any
+// other mod. Other mods may call hide(ms) / release(token) through FhModuleHandle<BossBarsModule> to temporarily fade
+// the bars out for clean screenshots (250 ms fade, capped at 15 s; indefinite hiding stays the hpbars.enabled setting).
 //
-// Not in the standalone (ff33.control has them): the boss music cues, the screenshot fade, and Delta Attack's joint
-// attribution in a co-boss fight (it needs ff33's action events; each hit still scores its attacker). There is no
-// game-over edge either (Fahrenheit alpha12 has no game-over event): after a wipe the bar ends when g_BtlStatus
-// returns to 0, or at the load / return to title that follows.
+// Not in the standalone (ff33.control has them): the boss music cues and ff33's MCP screenshot command. Delta Attack's
+// joint attribution reads the attacker's parsed command id (Chr+0xF5C) at MsSubHP time. The game-over edge is read
+// from game memory (g_BtlEndForced, g_AtelBattleEndStatus bit 9, g_BtlEndGameOver) so a wipe ends the bar
+// immediately without ending early on a scripted loss.
 
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -37,6 +38,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private readonly BarSettings? _bars;
     private readonly string? _settings_error;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly BarHide _hide;
 
     private BarRenderer? _renderer;
     private BarFeed? _feed;
@@ -44,12 +46,14 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private volatile bool _save_menu;
     private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
     private int _last_state = -1;        // g_BtlStatus at the last edge pass
+    private bool _last_game_over;        // GameOverRule.decided at the last edge pass
     private readonly HashSet<string> _decode_failures_logged = [];
 
     // MsSubHP 0x38E230: Fahrenheit's own declaration (FhCall.MsSubHP, cdecl; args 3/6/7 = amount, flags, style)
     private Fahrenheit.FFX.FhCall.d_MsSubHP? _sub_hp_hook, _sub_hp_next;
 
     public BossBarsModule() {
+        _hide = new BarHide(() => now_ms);
         // alpha12: the provider must be made in the constructor (one per module)
         try {
             _bars = new BarSettings();
@@ -102,13 +106,15 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         _feed.tick_pre();   // catches and logs its own errors
     }
 
-    /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0: the end)
-    ///     and a load or the title since the last pass (a drop, first).</summary>
+    /// <summary>The battle edges from g_BtlStatus (0 -> running: a start with the battle's id; running -> 0 or game
+    ///     over decided: the end) and a load or the title since the last pass (a drop, first).</summary>
     void IBarFeedHost.drain_edges(BarFeed feed) {
         bool drop = Interlocked.Exchange(ref _drop_pending, 0) != 0;
         int bs = battle_state();
-        BattleEdge e = BattleEdges.step(_last_state, bs, drop);
+        bool go = GameOverRule.decided(game_over_facts(bs));
+        BattleEdge e = BattleEdges.step(_last_state, bs, drop, _last_game_over, go);
         _last_state = bs;
+        _last_game_over = go;
         // order matters: a drop clears the old battle before a new one can start on the same pass
         if (e.drop) { feed.drop(); }
         if (e.start) { feed.battle_start(battle_scene_now() ?? 0); }
@@ -131,7 +137,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
             // AfterDamageProcess's attacker, still this hit's while MsSubHP runs (the target's own slot after poison)
             int who = ((byte*)chr)[CHR_LAST_ATTACKER];
             if (who != chr_id && who < BTL_ACTOR_COUNT && chrs[who].in_battle != 0) {
-                feed.on_party_damage(now_ms, amount, who);
+                feed.on_party_damage(now_ms, amount, who, parsed_command(chrs + who));
             }
         }
         catch (Exception e) {
@@ -139,20 +145,40 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         }
     }
 
+    // ---- public export for other mods ----
+
+    /// <summary>Temporarily hides the boss bar, fiend plates and native Overdrive suppression for
+    ///     <paramref name="ms"/> milliseconds (clamped to 0..15 000 ms; fades out and back in over 250 ms). Returns a
+    ///     token to pass to <see cref="release"/> to end the hold early. Thread-safe. No call hides indefinitely;
+    ///     indefinite hiding is the <c>hpbars.enabled</c> setting.</summary>
+    public long hide(double ms) => _hide.hide(ms);
+
+    /// <summary>Ends a hold started by <see cref="hide"/> early (starts fading back in once no other hold is active).
+    ///     Returns true if <paramref name="token"/> matched a live hold. Thread-safe.</summary>
+    public bool release(long token) => _hide.release(token);
+
     // ---- render thread ----
     public override void render_imgui() {
         if (_standing_down || _draw_failed || _renderer is not { } r) { return; }
         r.begin_frame();
         try {
-            if (_save_menu) { r.clear_native_od_present(); return; }
-            Vector2 disp = display();
-            if (disp.X <= 0 || disp.Y <= 0) { r.clear_native_od_present(); return; }
             double now = now_ms;
+            float ga = _hide.begin_frame(now);
+            long draw_pass = _feed?.native_od_draw_pass ?? 0;
+            if (_save_menu) { r.clear_native_od_present(); return; }
+            if (!OsdAlphaDraw.drawn(ga)) {
+                r.publish_native_od_present(draw_pass, now, ga);
+                return;
+            }
+            Vector2 disp = BarViewport.size();
+            if (disp.X <= 0 || disp.Y <= 0) { r.clear_native_od_present(); return; }
             ImDrawListPtr dl = ImGui.GetBackgroundDrawList();
+            int first = dl.VtxBuffer.Size;
             ImFontPtr font = ImGui.GetFont();
             r.draw_hp_bars(dl, font, _feed, [], disp, now);
             r.draw_fiend_bars(dl, font, _feed, [], disp, now);
-            r.publish_native_od_present(_feed?.native_od_draw_pass ?? 0, now, 1f);
+            BarDraw.fade(dl, first, ga);
+            r.publish_native_od_present(draw_pass, now, ga);
         }
         catch (Exception e) {
             _draw_failed = true;
@@ -161,28 +187,13 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         }
     }
 
-    /// <summary>The area the bars lay out on: ImGui's display size, cut to the backbuffer when that is smaller.</summary>
-    private Vector2 display() {
-        OsdViewport v = OsdViewports.of(viewport);
-        if (v.w > 0 && v.h > 0) { return new Vector2(v.w, v.h); }
-        Vector2 d = ImGui.GetIO().DisplaySize;
-        return d;
-    }
-
     // ---- IBarRenderHost / IBarFeedHost ----
     public double now_ms => _clock.Elapsed.TotalMilliseconds;
-    public float alpha => 1f;
-    public (bool holding, float alpha) alpha_snapshot() => (false, 1f);
+    public float alpha => _hide.alpha;
+    public (bool holding, float alpha) alpha_snapshot() => _hide.snapshot();
     public IBarSfx? sfx => null;
     public (nint device, nint context, nint swapchain) d3d() => BarGame.d3d();
     public BarRenderer? renderer => _renderer;
     public bool save_menu_open => _save_menu;
-
-    public OsdViewportInput viewport {
-        get {
-            Vector2 d = ImGui.GetIO().DisplaySize;
-            (int bw, int bh) = back_buffer();
-            return new OsdViewportInput(d.X, d.Y, bw, bh, 0, 0, 0, 0);
-        }
-    }
+    public OsdViewportInput viewport => BarViewport.measured;
 }
