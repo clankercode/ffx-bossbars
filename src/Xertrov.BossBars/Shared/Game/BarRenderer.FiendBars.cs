@@ -56,23 +56,16 @@ public sealed unsafe partial class BarRenderer {
         double sample_now = BarFeed.fiend_clock_ms();
         int living = 0;
         foreach (FiendBarActor f in _fiend_input) { if (f.live) { living++; } }
-        bool compact = FiendBars.compact(living, _settings?.fiend_compact.get() ?? FiendBars.COMPACT_DEFAULT);
-        FiendVisibility visibility = _settings?.fiend_visibility.get() switch {
-            "after_hit_or_target" => FiendVisibility.AfterHitOrTarget, "targeted_only" => FiendVisibility.TargetedOnly,
-            _ => FiendVisibility.Always,
-        };
-        FiendTheme theme = _settings?.fiend_theme.get() switch {
-            "tile" => FiendTheme.Tile, "numbers" => FiendTheme.Numbers, "bare" => FiendTheme.Bare, _ => FiendTheme.Ink,
-        };
-        FiendHud hud_mode = _settings?.fiend_hud.get() switch {
-            "fade" => FiendHud.Fade, "hide" => FiendHud.Hide, _ => FiendHud.MoveUp,
-        };
-        FiendOverlap overlap = _settings?.fiend_overlap.get() == "fade" ? FiendOverlap.Fade : FiendOverlap.Stack;
+        bool compact = FiendBars.compact(living, (int)(_settings?.fiend_compact.get() ?? FiendBars.COMPACT_DEFAULT));
+        FiendVisibility visibility = _settings?.fiend_visibility.get() ?? FiendVisibility.Always;
+        FiendTheme theme = _settings?.fiend_theme.get() ?? FiendTheme.Ink;
+        FiendHud hud_mode = _settings?.fiend_hud.get() ?? FiendHud.MoveUp;
+        FiendOverlap overlap = _settings?.fiend_overlap.get() ?? FiendOverlap.Stack;
         bool focus = _settings?.fiend_unfocused.get() ?? false;
         bool name = theme == FiendTheme.Ink || (theme == FiendTheme.Tile && (_settings?.fiend_name.get() ?? true));
         bool numbers = theme is FiendTheme.Ink or FiendTheme.Numbers || (theme == FiendTheme.Tile && (_settings?.fiend_hp.get() ?? true));
-        float full_width = theme == FiendTheme.Tile ? _settings?.fiend_width.get() ?? 200 : FiendBars.WIDTH;
-        float scale = BarUi.scale(disp.Y), gap = (_settings?.fiend_gap.get() ?? FiendBars.GAP_DEFAULT) * scale;
+        float full_width = theme == FiendTheme.Tile ? (float)(_settings?.fiend_width.get() ?? 200) : FiendBars.WIDTH;
+        float scale = BarUi.scale(disp.Y), gap = (float)(_settings?.fiend_gap.get() ?? FiendBars.GAP_DEFAULT) * scale;
         Span<FiendPlate> plates = stackalloc FiendPlate[FiendBars.SLOT_COUNT];
         Span<FiendPlacement> placed = stackalloc FiendPlacement[FiendBars.SLOT_COUNT];
         int count = 0;
@@ -118,7 +111,7 @@ public sealed unsafe partial class BarRenderer {
         Span<FiendOffset> previous = stackalloc FiendOffset[FiendBars.SLOT_COUNT];
         for (int i = 0; i < previous.Length; i++) { previous[i] = new(_fiend_draw[i].offset, _fiend_draw[i].placed); }
         int n = FiendBars.place_frame(plates[..count], hud[..nh], placed, disp.X, disp.Y, gap, 8 * scale,
-            overlap, hud_mode, (_settings?.fiend_hud_fade.get() ?? 40) / 100f, _fiend_boss_band, previous, motion);
+            overlap, hud_mode, (float)(_settings?.fiend_hud_fade.get() ?? 40) / 100f, _fiend_boss_band, previous, motion);
         hp_fonts(font);
         uint drawn = 0;
         for (int i = 0; i < n; i++) {

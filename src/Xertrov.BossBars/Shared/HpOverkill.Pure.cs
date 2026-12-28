@@ -300,6 +300,10 @@ public readonly record struct HpOverkillLayout(float ox, float oy, float ax, flo
 /// <summary>One burst particle: offset (x, y), radius, alpha, its angle and distance travelled (for rays).</summary>
 public readonly record struct HpBurst(float x, float y, float r, float a, float ang, float dist);
 
+/// <summary>The F7 choice hpbars.overkill_style, in <see cref="HpOverkillStyles.All"/>'s order (D, A, B, C). The member
+///     names are saved in players' settings: do not rename them.</summary>
+public enum OverkillLook { CrimsonRadiance, GildedBreak, CrimsonShatter, Radiant }
+
 public static class HpOverkillStyles {
     /// <summary>A "Gilded Break" (default): FFX's gold. Stamps to 1.6x, settles at 1.38x, white-hot to gold, a warm
     ///     bloom, 18 embers, a 3 px shake, a gold ring and a Cinzel "OVERKILL" tag.</summary>

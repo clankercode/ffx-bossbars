@@ -1,6 +1,6 @@
 # xertrov.bossbars
 
-A standalone Fahrenheit mod for FINAL FANTASY X HD Remaster (Steam build 25501027, Fahrenheit alpha12): the boss HP
+A standalone Fahrenheit mod for FINAL FANTASY X HD Remaster (Steam build 25501027, Fahrenheit 1.1.0): the boss HP
 bar and the health plates over ordinary enemies, split out of ff33 (`/data/projects/ff33`, which links this repo as
 `mod/bossbars`). Display only.
 
@@ -31,7 +31,7 @@ bar and the health plates over ordinary enemies, split out of ff33 (`/data/proje
 - No achievement block is needed (the mod plays nothing), and none is added.
 - Ship code only: no game files, extracted data or game text. Fonts are OFL (see `THIRD-PARTY-NOTICES.md`).
 - `LICENSE` is `Unlicense OR CC0-1.0` (Max's choice, 2026-12-13), with both full texts. Anything shipped under another licence goes in `THIRD-PARTY-NOTICES.md`.
-- Git is local only for now: no remote, never push. Commits by Max Kaye <m@xk.io>, no AI attribution.
+- Published at github.com/clankercode/ffx-bossbars: push `main` after each merge; tag a release only when Max asks. Commits by Max Kaye <m@xk.io>, no AI attribution.
 - Live tests run on scratch `tmc` instances only (never instance 21); see ff33's `AGENTS.md`.
 
 ## Build and test

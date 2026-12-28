@@ -116,7 +116,7 @@ public sealed unsafe partial class BarRenderer {
         return null;
     }
 
-    private HpMultiStyle multi_style() => (_settings?.multiboss_layout.get() ?? 0) == 1 ? HpMultiStyle.Peers : HpMultiStyle.LeadRow;
+    private HpMultiStyle multi_style() => _settings?.multiboss_layout.get() ?? HpMultiStyle.LeadRow;
 
     // ---- fonts (resources/fonts, SIL OFL 1.1), added to ImGui's atlas on first use (1.92 bakes glyphs on demand) ----
     private readonly string? _fonts_dir;
@@ -313,7 +313,7 @@ public sealed unsafe partial class BarRenderer {
         float odo = any_od;
         float co = _co_open.update(show.multi, now);   // snaps on a fight's first frame the same way
         int nco = st == HpMultiStyle.LeadRow ? Math.Min(show.co.Length, _row_n) : nb;
-        int helper_gap = _settings?.helper_gap.get() ?? HpBarLayout.HELPER_GAP_DEFAULT;
+        int helper_gap = (int)(_settings?.helper_gap.get() ?? HpBarLayout.HELPER_GAP_DEFAULT);
         HpBarPlace? placed = show.multi ? HpBarLayout.place_multi(disp.X, disp.Y, nh, avoid, st, nco, odo, need)
                                         : HpBarLayout.place(disp.X, disp.Y, nh, avoid, need, odo, helper_gap: helper_gap);
         if (placed is not { } target) { return; }
@@ -973,7 +973,7 @@ public sealed unsafe partial class BarRenderer {
             _env_overkill_read = true;
             _env_overkill = HpOverkillStyles.parse(Environment.GetEnvironmentVariable(HpOverkillStyles.ENV));
         }
-        return _env_overkill ?? HpOverkillStyles.of(_settings?.overkill_style.get() ?? 0);
+        return _env_overkill ?? HpOverkillStyles.of((int)(_settings?.overkill_style.get() ?? OverkillLook.CrimsonRadiance));
     }
 
     /// <summary>The overkill label: behind it a bloom (a fan, glow colour, fading out) and a ring; then the number at

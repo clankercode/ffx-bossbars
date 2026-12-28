@@ -28,14 +28,15 @@ mod framework and only draws: it never changes the game, your saves or the game'
 
 ## Install
 
-1. Install Fahrenheit 1.0.0-alpha12 for FFX (see its wiki). It supports FINAL FANTASY X/X-2 HD Remaster on Steam, build 25501027; other builds are not supported. FFX only (not X-2).
-2. Copy the `xertrov.bossbars` folder from the release zip into Fahrenheit's `mods/` folder.
-3. Add `xertrov.bossbars` on its own line in `mods/loadorder`.
-4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss bars**.
+1. Install Fahrenheit 1.1.0 for FFX ([download](https://github.com/fahrenheit-crew/fahrenheit/releases/tag/v1.1.0), [installation guide](https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-install.md)). It supports FINAL FANTASY X/X-2 HD Remaster on Steam, build 25501027; other builds are not supported. FFX only (not X-2).
+2. Download `xertrov.bossbars.zip` from the [latest release](https://github.com/clankercode/ffx-bossbars/releases/latest).
+   Start Fahrenheit's launcher (`fhstart`), choose **Mods > Install Mod** and pick the zip, then enable the mod in the list.
+3. By hand instead: copy the zip's `xertrov.bossbars` folder into Fahrenheit's `mods/` folder and add `xertrov.bossbars`
+   on its own line in `mods/loadorder`.
+4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss Bars**.
 
 If you also run `ff33.control` (the ff33 project's control mod), it already draws these bars; Boss Bars notices and
-stays off, so you never see two. While `ff33.control` is loaded, the settings on the **Boss bars** page do nothing
-(the page says so in its title): change the bars on ff33.control's own OSD settings page instead.
+stays off, so you never see two. While `ff33.control` is loaded, the settings on the **Boss Bars** page do nothing: change the bars on ff33.control's own OSD settings page instead.
 
 ## Settings
 
@@ -108,7 +109,7 @@ private void release_boss_bars(long token) {
 ```sh
 dotnet build Xertrov.BossBars.slnx -c Release -warnaserror   # -> artifacts/deploy/rel/mods/xertrov.bossbars/
 dotnet test tests/Xertrov.BossBars.Tests -c Release
-scripts/package.sh 0.2.0                                      # -> artifacts/package/xertrov.bossbars-0.2.0.zip
+scripts/package.sh 0.3.0                                      # -> artifacts/package/xertrov.bossbars.zip
 ```
 
 ## License

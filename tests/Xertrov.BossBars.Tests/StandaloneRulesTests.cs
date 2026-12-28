@@ -144,13 +144,12 @@ public class StandaloneRulesTests {
 
     [Fact]
     public void the_settings_page_says_it_does_nothing_beside_ff33() {
-        // review r1 L2: alpha12 builds the page in the constructor, before the load order is known, so the page itself
+        // review r1 L2: Fahrenheit builds the page in the constructor, before the load order is known, so the page itself
         // says plainly that it is unused while ff33.control is loaded
         string lang = File.ReadAllText(Path.Combine(Repo.Src, "lang", "Xertrov.BossBars.BossBarsModule", "en-US.json"));
         var page = System.Text.Json.JsonDocument.Parse(lang).RootElement;
-        Assert.Contains("ff33.control", page.GetProperty("name").GetString());
-        Assert.Contains("do nothing", page.GetProperty("name").GetString());
-        Assert.Contains("ff33.control", page.GetProperty("desc").GetString());
+        Assert.Contains("ff33.control", page.GetProperty("settings.desc").GetString());
+        Assert.Contains("do nothing", page.GetProperty("settings.desc").GetString());
         Assert.Contains("do nothing", File.ReadAllText(Path.Combine(Repo.Root, "README.md")));
     }
 
@@ -161,8 +160,21 @@ public class StandaloneRulesTests {
         var ids = Regex.Matches(settings, "new\\(\"(hpbars[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(19, ids.Count);
         foreach (string id in ids) {
-            Assert.Contains($"\"{id}.name\"", lang);
-            Assert.Contains($"\"{id}.desc\"", lang);
+            Assert.Contains($"\"settings.{id}.name\"", lang);
+            Assert.Contains($"\"settings.{id}.desc\"", lang);
+        }
+    }
+
+    [Fact]
+    public void every_choice_value_has_a_name() {
+        // Fahrenheit shows a choice by "settings.{id}.values.{member}.name"; without the text F7 shows the raw key
+        string lang = File.ReadAllText(Path.Combine(Repo.Src, "lang", "Xertrov.BossBars.BossBarsModule", "en-US.json"));
+        string settings = File.ReadAllText(Path.Combine(Repo.Shared, "Game", "BarSettings.cs"));
+        var choices = Regex.Matches(settings, "FhSettingEnumChoice<(\\w+)> \\w+ = new\\(\"([^\"]+)\"");
+        Assert.Equal(6, choices.Count);
+        foreach (Match m in choices) {
+            Type t = typeof(OverkillLook).Assembly.GetType("Xertrov.BossBars." + m.Groups[1].Value)!;
+            foreach (string member in Enum.GetNames(t)) { Assert.Contains($"\"settings.{m.Groups[2].Value}.values.{member}.name\"", lang); }
         }
     }
 }
