@@ -8,8 +8,8 @@
     <PropertyGroup>
         <BbIsMod>true</BbIsMod>
         <AssemblyName>xertrov.bossbars</AssemblyName>
-        <AssemblyTitle>bossbars</AssemblyTitle>
-        <Product>bossbars</Product>
+        <AssemblyTitle>Boss Bars</AssemblyTitle>
+        <Product>Boss Bars</Product>
         <Description>A boss HP bar with titles, phases, Overdrive and kill floats, and health plates for ordinary enemies.</Description>
         <!-- no semicolons in Description: the SDK writes the manifest with WriteLinesToFile, which splits lines on them -->
         <Version>0.3.0</Version>
