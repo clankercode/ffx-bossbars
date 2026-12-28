@@ -2,9 +2,10 @@ using System.Numerics;
 
 namespace Xertrov.BossBars;
 
-internal enum FiendOverlap { Stack, Fade }
-internal enum FiendHud { MoveUp, Fade, Hide }
-internal enum FiendTheme { Ink, Tile, Numbers, Bare }
+// These enums are F7 choices, and their member names are saved in players' settings: do not rename them.
+public enum FiendOverlap { Stack, Fade }
+public enum FiendHud { MoveUp, Fade, Hide }
+public enum FiendTheme { Ink, Tile, Numbers, Bare }
 
 internal struct FiendExpansion {
     private double? _last;
@@ -56,7 +57,8 @@ internal sealed class FiendHpText {
         _hp.AsSpan(0, numbers && max > 0 ? HpBarText.format_n0(hp, _hp) : 0);
 }
 
-internal enum FiendVisibility { Always, AfterHitOrTarget, TargetedOnly }
+// an F7 choice too: its member names are saved in players' settings, do not rename them
+public enum FiendVisibility { Always, AfterHitOrTarget, TargetedOnly }
 
 /// <summary>Last two game projections, in the game's 512 x 416 coordinate system.</summary>
 internal struct FiendSample {

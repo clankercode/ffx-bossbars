@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0] - 2026-12-28
+
+Needs Fahrenheit 1.1.0 and FINAL FANTASY X HD Remaster (Steam build 25501027). It does not run on Fahrenheit alpha12:
+keep version 0.2.0 there.
+
+- Built for Fahrenheit 1.1.0 (.NET 11).
+- The overkill look, the multi-boss layout and the enemy plates' visibility, theme, overlap and HUD settings are lists to
+  pick from now, instead of numbers and typed words.
+- Shorter setting names and help texts that fit the new F7 menu.
+- The download is now `xertrov.bossbars.zip`, laid out as Fahrenheit's distribution guide asks, so the mod manager's **Install Mod**
+  takes it as it is.
+- Fahrenheit 1.1.0 stores settings under new names, so values you changed under alpha12 are not
+  read: set them again once.
+
 ## [0.2.0] - 2026-12-14
 
 Needs Fahrenheit 1.0.0-alpha12 and FINAL FANTASY X HD Remaster (Steam build 25501027).

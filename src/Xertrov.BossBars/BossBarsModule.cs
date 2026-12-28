@@ -43,7 +43,6 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     private BarRenderer? _renderer;
     private BarFeed? _feed;
     private bool _standing_down, _draw_failed, _hook_failed_logged;
-    private volatile bool _save_menu;
     private int _drop_pending;           // 0/1: a load or the title since the last edge pass (game thread)
     private int _last_state = -1;        // g_BtlStatus at the last edge pass
     private bool _last_game_over;        // GameOverRule.decided at the last edge pass
@@ -54,7 +53,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
 
     public BossBarsModule() {
         _hide = new BarHide(() => now_ms);
-        // alpha12: the provider must be made in the constructor (one per module)
+        // the provider must be made in the constructor (one per module)
         try {
             _bars = new BarSettings();
             _ = new Settings(_bars);
@@ -85,8 +84,6 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
         FhApi.Events.Common.GameLoop.PostUpdate.subscribe(_ => _feed.tick_post());
         FhApi.Events.Common.GameLoop.PostLoadGame.subscribe(_ => on_drop());
         FhApi.Events.Common.GameLoop.PostReturnToTitle.subscribe(_ => on_drop());
-        FhApi.Events.Common.GameLoop.PostOpenSaveMenu.subscribe(_ => _save_menu = true);
-        FhApi.Events.Common.GameLoop.PostCloseSaveMenu.subscribe(_ => _save_menu = false);
         _logger.Info("xertrov.bossbars up" + (_settings_error != null ? $"; no settings page: {_settings_error}" : ""));
         return true;
     }
@@ -165,7 +162,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
             double now = now_ms;
             float ga = _hide.begin_frame(now);
             long draw_pass = _feed?.native_od_draw_pass ?? 0;
-            if (_save_menu) { r.clear_native_od_present(); return; }
+            if (save_menu_open) { r.clear_native_od_present(); return; }
             if (!OsdAlphaDraw.drawn(ga)) {
                 r.publish_native_od_present(draw_pass, now, ga);
                 return;
@@ -194,6 +191,7 @@ public sealed unsafe class BossBarsModule : FhModule, IBarRenderHost, IBarFeedHo
     public IBarSfx? sfx => null;
     public (nint device, nint context, nint swapchain) d3d() => BarGame.d3d();
     public BarRenderer? renderer => _renderer;
-    public bool save_menu_open => _save_menu;
+    // Fahrenheit 1.1.0 keeps its save-menu events internal; the mode is NULL while the save screen is closed
+    public bool save_menu_open => FhApi.Saves.impl_get_system_mode(out FhSaveSystemMode? mode) && mode is not FhSaveSystemMode.NULL;
     public OsdViewportInput viewport => BarViewport.measured;
 }
