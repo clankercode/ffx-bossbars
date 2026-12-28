@@ -195,7 +195,8 @@ public sealed class HpSwap {
     }
 }
 
-/// <summary>Layout C or D (F7 hpbars.multiboss_layout: 0 C "Lead + row", 1 D "Peers").</summary>
+/// <summary>Layout C or D (F7 hpbars.multiboss_layout: C "Lead + row" is LeadRow, D "Peers" is Peers). The member names
+///     are saved in players' settings: do not rename them.</summary>
 public enum HpMultiStyle : byte { LeadRow, Peers }
 
 /// <summary>Where the bars go in a co-boss fight (pixels). <c>main</c>: the big plate (layout C's Herald bar or layout
