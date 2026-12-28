@@ -31,8 +31,9 @@ mod framework and only draws: it never changes the game, your saves or the game'
 1. Install Fahrenheit 1.1.0 for FFX ([download](https://github.com/fahrenheit-crew/fahrenheit/releases/tag/v1.1.0), [installation guide](https://github.com/fahrenheit-crew/fahrenheit/blob/main/docs/guides/guide-install.md)). It supports FINAL FANTASY X/X-2 HD Remaster on Steam, build 25501027; other builds are not supported. FFX only (not X-2).
 2. Download `xertrov.bossbars.zip` from the [latest release](https://github.com/clankercode/ffx-bossbars/releases/latest).
    Start Fahrenheit's launcher (`fhstart`), choose **Mods > Install Mod** and pick the zip, then enable the mod in the list.
-3. By hand instead: copy the zip's `xertrov.bossbars` folder into Fahrenheit's `mods/` folder and add `xertrov.bossbars`
-   on its own line in `mods/loadorder`.
+3. By hand instead: copy the zip's `xertrov.bossbars` folder into Fahrenheit's `mods/` folder and enable it in
+   the launcher's list. If you start `fhstage0.exe` without the launcher, add `xertrov.bossbars` on its own line in
+   `mods/loadorder` instead.
 4. Start the game through Fahrenheit. Settings are on the F7 page under **Boss Bars**.
 
 If you also run `ff33.control` (the ff33 project's control mod), it already draws these bars; Boss Bars notices and
@@ -60,7 +61,8 @@ think of them as a viewer overlay. The mod gives nothing to any other program.
 Other Fahrenheit mods (for example, a screenshot or photo-mode mod) can temporarily hide the boss bar, fiend plates
 and native Overdrive suppression through `FhModuleHandle<BossBarsModule>`. Reference `xertrov.bossbars.dll`
 compile-only (`<Private>false</Private>` and `<ExcludeAssets>runtime;native</ExcludeAssets>`) and list
-`xertrov.bossbars` above your mod in `mods/loadorder`.
+`xertrov.bossbars` above your mod in `mods/loadorder` (below it in the launcher's list, which is written to that file
+from the bottom up).
 
 Keep every reference to `BossBarsModule` inside a `[MethodImpl(MethodImplOptions.NoInlining)]` helper called only
 after checking by mod ID; otherwise the CLR throws `FileNotFoundException` at JIT time when `xertrov.bossbars.dll` is
@@ -103,6 +105,16 @@ private void release_boss_bars(long token) {
   methods are thread-safe.
 - While `ff33.control` is loaded, `xertrov.bossbars` stands down and this export does nothing (`ff33.control` draws the
   bars itself and has its own screenshot fade).
+
+## Reporting a bug
+
+Please open an issue: [clankercode/ffx-bossbars/issues](https://github.com/clankercode/ffx-bossbars/issues). Include your
+Fahrenheit version, this mod's version, the other mods you have enabled, your system (Windows, or Linux with your Proton
+version), what happened, and the log: Fahrenheit writes a new folder into its `logs` folder each time the game starts;
+attach `Xertrov.BossBars.BossBarsModule.log` from the newest one.
+
+After a crash, attach `core.log` from that folder too. Fahrenheit also saves a crash log and a crash dump in its `crash`
+folder. Say that you have them, but do not attach them to a public issue: they may contain personal information.
 
 ## Build
 
