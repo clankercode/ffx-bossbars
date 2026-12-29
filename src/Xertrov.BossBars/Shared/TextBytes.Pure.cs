@@ -1,9 +1,9 @@
 // Lane textsafe (ISS-024): the safe-length walk over game-encoded text bytes.
 //
-// Fahrenheit alpha12 FhEncoding.decode (src/core/encoding.cs, decode()) reads
+// Fahrenheit 1.1.0 FhEncoding.decode (src/core/encoding.cs, decode()) reads
 // src[i + 1] for every one-arg and two-byte op without a bounds check, may
 // consume three bytes for 0x04, and does byte.CreateChecked(arg - 0x30) for
-// the 0x30-based ops (0x07/0x09/0x10, 0x13..0x22). A span cut at the NUL whose
+// the 0x30-based ops (0x07/0x09/0x10/0x12, 0x13..0x22). A span cut at the NUL whose
 // last bytes are such an op, or a stale buffer with an arg below 0x30, makes it
 // throw IndexOutOfRangeException or OverflowException. decodable_prefix walks
 // the same op-length table and returns the longest prefix the decoder can walk
@@ -77,8 +77,8 @@ public static class TextBytes {
             // 1-arg ops - {COLOR|BTN|KEY}
             case 0x0A or 0x0B or 0x23:
                 return has_arg ? 2 : 0;
-            // 0x30-based arg ops - {SPACE|TIME|CHOICE} and {MACRO} 0x13..0x22
-            case 0x07 or 0x09 or 0x10:
+            // 0x30-based arg ops - {SPACE|TIME|CHOICE|VAR} and {MACRO} 0x13..0x22
+            case 0x07 or 0x09 or 0x10 or 0x12:
             case >= 0x13 and <= 0x22:
                 return has_arg && src[i + 1] >= 0x30 ? 2 : 0;
             // CJK expression: 0x04 [page 0x2B..0x2F] index; the decoder indexes its
@@ -98,7 +98,7 @@ public static class TextBytes {
             case 0x02 or 0x05:
                 return has_arg ? 1 : 0;
             // unknown 1-arg ops, embedded literally
-            case 0x06 or 0x08 or (>= 0x0C and <= 0x0F) or 0x11 or 0x12 or (>= 0x24 and <= 0x2B):
+            case 0x06 or 0x08 or (>= 0x0C and <= 0x0F) or 0x11 or (>= 0x24 and <= 0x2B):
                 return has_arg ? 2 : 0;
             // regular character
             default:

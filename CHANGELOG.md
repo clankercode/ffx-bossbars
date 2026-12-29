@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Text with a malformed variable marker is cut before it, as with the other markers, instead of being caught as an error.
+
 ## [0.3.0] - 2026-12-28
 
 Needs Fahrenheit 1.1.0 and FINAL FANTASY X HD Remaster (Steam build 25501027). It does not run on Fahrenheit alpha12:
